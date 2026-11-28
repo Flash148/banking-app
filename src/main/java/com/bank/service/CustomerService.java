@@ -1,13 +1,69 @@
 package com.bank.service;
+import org.mindrot.jbcrypt.BCrypt;
+
+import com.bank.dao.CustomerDAO;
+import com.bank.exception.InvalidCredentialException;
+import com.bank.exception.IsDuplicateException;
+import com.bank.exception.ValidationException;
+import com.bank.model.Customer;
+
 
 public class CustomerService {
+    private final CustomerDAO customerDAO;
+
+    public CustomerService(CustomerDAO customerDAO) {
+        this.customerDAO = customerDAO;
+    }
 
     //register method
-    public void register(String username, String firstName, String lastName, String password) {
-        
+    public Customer register(String username, String firstName, String lastName, String password) throws ValidationException, IsDuplicateException {
+        //1. Reject blank input
+        if (username == null || username.isBlank()) {
+            throw new ValidationException("Username cannot be blank");
+        } else if (firstName == null || firstName.isBlank()) {
+            throw new ValidationException("First name cannot be blank");
+        } else if (lastName == null || lastName.isBlank()) {
+            throw new ValidationException("Last name cannot be blank");
+        } else if (password == null || password.isBlank()) {
+            throw new ValidationException("Password cannot be blank");
+        }
+
+
+        // 2. Check if username already exists
+        if (customerDAO.findByUsername(username) != null) {
+            throw new IsDuplicateException("Username already exists");
+        }
+
+
+
+        //3 hash the password
+        String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
+
+
+
+        // 4. Create new customer and save it using customerDAO
+        Customer customer = new Customer(firstName, lastName, hashedPassword, username);
+
+
+        //5 return the saved customer
+        return customerDAO.create(customer);
     }
 
 
     //login method
+    public Customer login(String username, String password) throws ValidationException {
+        if (username == null || username.isBlank()) {
+            throw new ValidationException("Username cannot be blank");
+        } else if (password == null || password.isBlank()) {
+            throw new ValidationException("Password cannot be blank");
+        }
+
+        Customer customer = customerDAO.findByUsername(username);
+        if (customer == null || !BCrypt.checkpw(password, customer.getPasswordHash())) {
+            throw new InvalidCredentialException("Invalid username or password");
+        }
+        
+        return customer;
+    }
     
 }
