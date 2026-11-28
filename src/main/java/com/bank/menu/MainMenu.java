@@ -1,0 +1,84 @@
+package com.bank.menu;
+import java.util.Scanner;
+
+import com.bank.model.Customer;
+import com.bank.service.CustomerService;
+
+public class MainMenu {
+    private final Scanner scanner;
+    private final CustomerService customerService;
+
+    public MainMenu(Scanner scanner, CustomerService customerService) {
+        this.scanner = scanner;
+        this.customerService = customerService;
+    }
+
+    public void display() {
+        boolean running = true;
+
+        while (running) {
+            //Display main menu options
+            System.out.println();
+            System.out.println("===== Welcome to the Bank App =====");
+            System.out.println("1. Register");
+            System.out.println("2. Login");
+            System.out.println("0. Exit");
+            System.out.print("Please select an option: ");
+
+            String choice = scanner.nextLine();
+            switch (choice) {
+                case "1":
+                    register();
+                    break;
+                case "2":
+                    login();
+                    break;
+                case "0":
+                    running = false;
+                    System.out.println("Exiting");
+                    break;
+                default:
+                    System.out.println("Invalid option. Please enter 1, 2, or 0.");
+            }
+
+        }
+    }
+
+    private void register() {
+        System.out.println();
+        System.out.println("--- Register ---");
+        System.out.print("Username: ");
+        String username = scanner.nextLine();
+        System.out.print("First name: ");
+        String firstName = scanner.nextLine();
+        System.out.print("Last name: ");
+        String lastName = scanner.nextLine();
+        System.out.print("Password: ");
+        String password = scanner.nextLine();
+
+        try {
+            Customer customer = customerService.register(username, firstName, lastName, password);
+            System.out.println("Registration successful. Welcome, " + customer.getFirstName() + ". You can now log in");
+        } catch (Exception e) {
+            System.out.println("Registration failed: " + e.getMessage());
+        }
+
+    }
+
+    private void login() {
+        System.out.println();
+        System.out.println("--- Login ---");
+        System.out.print("Enter username: ");
+        String username = scanner.nextLine();
+        System.out.print("Enter password: ");
+        String password = scanner.nextLine();
+
+        try {
+            Customer customer = customerService.login(username, password);
+            System.out.println("Login successful. Welcome back, " + customer.getFirstName() + ".");
+        } catch (Exception e) {
+            System.out.println("Login failed: " + e.getMessage());
+        }
+    }
+    
+}
