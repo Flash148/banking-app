@@ -44,6 +44,10 @@ public class Customer {
         this.customerId = customerId;
     }
 
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
     public int getCustomerId() {
         return customerId;
     }
