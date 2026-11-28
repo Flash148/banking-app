@@ -39,12 +39,14 @@ public class CustomerDAOImpl implements CustomerDAO {
             ps.setInt(1, customerId);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
-                rs.getInt("customer_id");
-                rs.getString("first_name");
-                rs.getString("last_name");
-                rs.getString("username");
-                rs.getString("password_hash");
-                rs.getTimestamp("created_at").toLocalDateTime();
+                foundCustomer = new Customer(
+                    rs.getInt("customer_id"),
+                    rs.getString("first_name"),
+                    rs.getString("last_name"),
+                    rs.getString("password_hash"),
+                    rs.getString("username"),
+                    rs.getTimestamp("created_at").toLocalDateTime()
+                );
             }
         } catch (java.sql.SQLException e) {
             throw new RuntimeException("Error finding customer by ID", e);
