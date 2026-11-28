@@ -13,7 +13,7 @@ public interface CustomerDAO {
     //US-01: Check if username is taken US-02: customer login. Return null if not found
     Customer findByUsername(String username); 
 
-    //US-20: employee looks upa customer - return null if not found. 
+    //US-20: employee looks up a customer - return null if not found. 
     Customer findById(int customerId);
 
     //US-03: Customer can save profile changes
@@ -22,7 +22,5 @@ public interface CustomerDAO {
     //US-20: employee searches customer by name
     List<Customer> searchByName(String name);
 
-
-    //boolean delete(int customerId);
 
 }
