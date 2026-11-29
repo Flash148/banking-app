@@ -40,3 +40,4 @@ Thumbs.db
 config.local.json
 application.properties
 
+src/main/java/com/bank/ManualTest.java
