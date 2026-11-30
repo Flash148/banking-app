@@ -1,6 +1,7 @@
 package com.bank.service;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import com.bank.dao.AccountDAO;
 import com.bank.dao.TransactionDAO;
@@ -102,6 +103,14 @@ public class TransactionService {
         }
 
         transactionDAO.transfer(fromAccountNum, toAccountNum, amount, null);
+    }
+
+    public List<Transaction> getHistory(int customerId, int accountNum) throws InvalidTransactionException {
+        Account account = accountDAO.findById(accountNum);
+        if (account == null || account.getCustomerId() != customerId) {
+            throw new InvalidTransactionException("Account not found for account number: " + accountNum);
+        }
+        return transactionDAO.findByAccountNum(accountNum);
     }
     
 }

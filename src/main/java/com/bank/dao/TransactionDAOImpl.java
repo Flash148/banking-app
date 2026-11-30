@@ -2,11 +2,13 @@ package com.bank.dao;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.bank.model.Transaction;
 import com.bank.model.TransactionType;
 import com.bank.util.ConnectionUtil;
+
 
 
 public class TransactionDAOImpl implements TransactionDAO {
@@ -35,12 +37,59 @@ public class TransactionDAOImpl implements TransactionDAO {
 
     @Override 
     public List<Transaction> findByAccountNum(int accountNum) {
-        return null;
-    }
+        String query = "SELECT * FROM transactions WHERE account_num = ? ORDER BY created_at DESC";
+        List<Transaction> transactions = new ArrayList<>();
+        
+        try (java.sql.Connection conn = ConnectionUtil.getConnection();
+                java.sql.PreparedStatement stmt = conn.prepareStatement(query)) {
+
+                    stmt.setInt(1, accountNum);
+
+                    try (java.sql.ResultSet rs = stmt.executeQuery()) {
+                        while (rs.next()) {
+                            transactions.add(new Transaction(
+                                rs.getInt("transaction_id"),
+                                TransactionType.valueOf(rs.getString("transaction_type")),
+                                rs.getBigDecimal("amount"),
+                                rs.getTimestamp("created_at").toLocalDateTime(),
+                                rs.getObject("initiated_by_employee_id", Integer.class),
+                                rs.getInt("account_num"),
+                                rs.getBigDecimal("resulting_balance")
+                            ));
+                        }
+                    }
+                } catch (SQLException e) {
+                    throw new RuntimeException("Error finding transactions by account number: " + accountNum, e);
+                }
+            return transactions;
+        }
 
     @Override 
     public List<Transaction> findByAccountNumAndType(int accountNum, TransactionType type) {
-        return null;
+        String query = "SELECT * FROM transactions WHERE account_num = ? AND transaction_type = ? ORDER BY created_at DESC";
+        List<Transaction> transactions = new ArrayList<>();
+
+        try (java.sql.Connection conn = ConnectionUtil.getConnection();
+                java.sql.PreparedStatement stmt = conn.prepareStatement(query)) {
+                    
+                    stmt.setInt(1, accountNum);
+                    stmt.setString(2, type.name());
+                    java.sql.ResultSet rs = stmt.executeQuery();
+                    while (rs.next()) {
+                        transactions.add(new Transaction(
+                            rs.getInt("transaction_id"),
+                            TransactionType.valueOf(rs.getString("transaction_type")),
+                            rs.getBigDecimal("amount"),
+                            rs.getTimestamp("created_at").toLocalDateTime(),
+                            rs.getObject("initiated_by_employee_id", Integer.class),
+                            rs.getInt("account_num"),
+                            rs.getBigDecimal("resulting_balance")
+                        ));
+                    }
+                } catch (SQLException e) {
+                    throw new RuntimeException("Error filtering transactions for account " + accountNum + " and type " + type, e);
+                }
+        return transactions;
     }
 
     @Override 

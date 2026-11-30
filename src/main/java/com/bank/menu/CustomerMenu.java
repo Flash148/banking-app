@@ -7,6 +7,7 @@ import com.bank.exception.InvalidTransactionException;
 import com.bank.model.Account;
 import com.bank.model.AccountType;
 import com.bank.model.Customer;
+import com.bank.model.Transaction;
 import com.bank.service.AccountService;
 import com.bank.service.TransactionService;
 
@@ -63,6 +64,7 @@ public class CustomerMenu {
             System.out.println("4. Make a withdrawal");
             System.out.println("5. Close account");
             System.out.println("6. Transfer funds");
+            System.out.println("7. View transaction history");
             System.out.println("0. Logout");
             System.out.print("Select an option: ");
 
@@ -89,6 +91,9 @@ public class CustomerMenu {
                     break;
                 case "6":
                     transferFunds();
+                    break;
+                case "7":
+                    viewTransactionHistory();
                     break;
                 default:
                     System.out.println("Invalid option. Please try again.");
@@ -223,5 +228,25 @@ public class CustomerMenu {
         }
     }
 
+    private void viewTransactionHistory() {
+        Integer accountNum = readAccountNum("Enter the account number to view transaction history for");
+        if (accountNum == null) {
+            return;
+        }
+
+        try {
+            List<Transaction> transactions = transactionService.getHistory(customer.getCustomerId(), accountNum);
+            System.out.printf("%-20s %14s %12s %14s%n", "Date", "Type", "Amount", "Balance");
+            for (Transaction t : transactions) {
+                System.out.printf("%-20s %14s %12s %14s%n",
+                    t.getCreatedAt().withNano(0),
+                    t.getTransactionType(),
+                    "$" + t.getAmount(),
+                    "$" +t.getResultingBalance());
+            }
+        } catch (InvalidTransactionException e) {
+            System.out.println("Failed to retrieve transaction history for account #" + accountNum + ": " + e.getMessage());
+        }
+    }
 
 }
