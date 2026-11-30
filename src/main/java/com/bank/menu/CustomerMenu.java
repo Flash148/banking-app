@@ -9,6 +9,7 @@ import com.bank.model.Account;
 import com.bank.model.AccountType;
 import com.bank.model.Customer;
 import com.bank.model.Transaction;
+import com.bank.model.TransactionType;
 import com.bank.service.AccountService;
 import com.bank.service.TransactionService;
 
@@ -237,8 +238,34 @@ public class CustomerMenu {
             return;
         }
 
+        TransactionType[] types = TransactionType.values();
+        System.out.println("0. All Transactions");
+        for (int i = 0; i < types.length; i++) {
+            System.out.println((i + 1) + ". " + types[i]);
+        }
+        System.out.print("Filter by (enter the number): ");
+        String filterInput = scanner.nextLine().trim();
+
+        int filterChoice;
+
         try {
-            List<Transaction> transactions = transactionService.getHistory(customer.getCustomerId(), accountNum);
+            filterChoice = Integer.parseInt(filterInput);
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid option.");
+            return;
+        }
+        if (filterChoice < 0 || filterChoice > types.length) {
+            System.out.println("Invalid option.");
+            return;
+        }
+
+        try {
+            List<Transaction> transactions;
+            if (filterChoice == 0) {
+                transactions = transactionService.getHistory(customer.getCustomerId(), accountNum);
+            } else {
+                transactions = transactionService.getHistoryByType(customer.getCustomerId(), accountNum, types[filterChoice - 1]);
+            }
             System.out.printf("%-22s %14s %12s %14s%n", "Date", "Type", "Amount", "Balance");
             for (Transaction t : transactions) {
                 System.out.printf("%-22s %14s %12s %14s%n",

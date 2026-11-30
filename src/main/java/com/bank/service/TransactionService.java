@@ -113,4 +113,11 @@ public class TransactionService {
         return transactionDAO.findByAccountNum(accountNum);
     }
     
+    public List<Transaction> getHistoryByType(int customerId, int accountNum, TransactionType type) throws InvalidTransactionException {
+        Account account = accountDAO.findById(accountNum);
+        if (account == null || account.getCustomerId() != customerId) {
+            throw new InvalidTransactionException("Account not found for account number: " + accountNum);
+        }
+        return transactionDAO.findByAccountNumAndType(accountNum, type);
+    }
 }
