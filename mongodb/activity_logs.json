@@ -1,0 +1,15 @@
+{
+    "account_num": 1001,
+    "transaction_id": 400,
+    "employee_id": 501,
+    "type": "ACTIVITY",
+    "title": "Wire Transfer Deposit",
+    "description": "Employee processed a $3,000 wire transfer after verifying the customer's account and identification.",
+    "tags": [
+        "wire-transfer",
+        "customer-request"
+    ],
+    "created_at":{
+        "$date": "2026-11-29T14:35:00Z"
+    }
+}

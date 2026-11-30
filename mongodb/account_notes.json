@@ -1,0 +1,32 @@
+[
+{
+    "account_num": 1001,
+    "transaction_id": 400,
+    "employee_id": 501,
+    "type": "NOTE",
+    "title": "Customer Wire Transfer Request",
+    "description": "Customer requested an employee complete a $3,000 wire transfer to an external bank account.",
+    "tags": [
+        "wire-transfer",
+        "customer-request"
+    ],
+    "created_at":{
+        "$date": "2026-11-27T14:30:00Z"
+    }
+},
+{
+    "account_num": 1005,
+    "transaction_id": 405,
+    "employee_id": 505,
+    "type": "NOTE",
+    "title": "Suspicious Activity Detected",
+    "description": "Employee noticed several unusual withdrawal requests and flagged the account for review.",
+    "tags": [
+        "suspicious-activity",
+        "account-review"
+    ],
+    "created_at":{
+        "$date": "2026-11-27T16:00Z"
+    }
+}
+]
