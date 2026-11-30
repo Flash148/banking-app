@@ -2,9 +2,11 @@ package com.bank;
 
 import java.util.Scanner;
 
+import com.bank.dao.AccountDAOImpl;
 import com.bank.dao.CustomerDAOImpl;
 import com.bank.menu.MainMenu;
 import com.bank.model.Customer;
+import com.bank.service.AccountService;
 import com.bank.service.CustomerService;
 
 
@@ -15,7 +17,8 @@ public class App {
 
 
     CustomerService service = new CustomerService(new CustomerDAOImpl());
-    MainMenu menu = new MainMenu(scanner, service);
+    AccountService accountService = new AccountService(new AccountDAOImpl());
+    MainMenu menu = new MainMenu(scanner, service, accountService);
 
     menu.display();
     scanner.close();

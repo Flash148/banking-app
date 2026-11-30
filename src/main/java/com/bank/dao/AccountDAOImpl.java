@@ -1,6 +1,8 @@
 package com.bank.dao;
+
 import java.math.BigDecimal;
 import java.sql.ResultSet;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.bank.model.Account;
@@ -8,33 +10,29 @@ import com.bank.model.AccountStatus;
 import com.bank.model.AccountType;
 import com.bank.util.ConnectionUtil;
 
+
 public class AccountDAOImpl implements AccountDAO {
     @Override 
     public Account create(Account account) {
         Account acc = null;
-        String query = "INSERT INTO accounts (account_num, customer_id, account_type, account_status, balance) VALUES (?, ?, ?, ?, ?)";
+        String query = "INSERT INTO accounts (customer_id, account_Type) VALUES (?, ?) RETURNING account_num";
 
         try (java.sql.Connection conn = ConnectionUtil.getConnection();
              java.sql.PreparedStatement stmt = conn.prepareStatement(query)) {
-            stmt.setInt(1, account.getAccountNum());
-            stmt.setInt(2, account.getCustomerId());
-            stmt.setString(3, account.getAccountType().name());
-            stmt.setString(4, account.getStatus().name());
-            stmt.setBigDecimal(5, account.getBalance());
+            stmt.setInt(1, account.getCustomerId());
+            stmt.setString(2, account.getAccountType().name());
             ResultSet rs = stmt.executeQuery();
             if (rs.next()) {
-            acc = account;
+                return findById(rs.getInt("account_num"));
             }
-        } catch (Exception e) {
-            e.printStackTrace();
+            return null;
+        } catch (java.sql.SQLException e) {
+            throw new RuntimeException("Error creating account", e);
         }
-        
-        return acc;
     }
 
     @Override 
     public Account findById(int accountNum) {
-        Account acc = null;
         String query = "SELECT * FROM accounts WHERE account_num = ?";
         try (java.sql.Connection conn = ConnectionUtil.getConnection();
              java.sql.PreparedStatement stmt = conn.prepareStatement(query)) {
@@ -59,7 +57,27 @@ public class AccountDAOImpl implements AccountDAO {
 
     @Override 
     public List<Account> findByCustomerId(int customerId) {
-        return null;
+        String query = "SELECT * FROM accounts WHERE customer_id = ?";
+        try (java.sql.Connection conn = ConnectionUtil.getConnection();
+                java.sql.PreparedStatement stmt = conn.prepareStatement(query)) {
+                    stmt.setInt(1, customerId);
+                    List<Account> accounts = new ArrayList<>();
+                    ResultSet rs = stmt.executeQuery();
+                    while (rs.next()) {
+                        accounts.add(new Account(
+                            rs.getInt("account_num"),
+                            rs.getInt("customer_id"),
+                            AccountType.valueOf(rs.getString("account_type")),
+                            AccountStatus.valueOf(rs.getString("status")),
+                            rs.getBigDecimal("balance"),
+                            rs.getTimestamp("created_at").toLocalDateTime()
+                        ));
+                    }
+                    return accounts;
+                }
+        catch (java.sql.SQLException e) {
+            throw new RuntimeException("Error finding accounts for customer " + customerId, e);
+        }
     }
 
     @Override 
@@ -71,5 +89,6 @@ public class AccountDAOImpl implements AccountDAO {
     public void changeBalance(int accountNum, BigDecimal balance) {
     
     }
-    
 }
+    
+
