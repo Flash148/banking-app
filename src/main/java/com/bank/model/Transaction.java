@@ -49,4 +49,8 @@ public class Transaction {
         return resultingBalance;
     }
 
+    public void setTransactionId(int transactionId) {
+        this.transactionId = transactionId;
+    }
+
 }
