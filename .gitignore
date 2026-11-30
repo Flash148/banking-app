@@ -37,6 +37,7 @@ Thumbs.db
 
 #Secrets / local config
 *.env
+*.env.local
 config.local.json
 application.properties
 
