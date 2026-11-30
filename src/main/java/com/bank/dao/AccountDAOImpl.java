@@ -57,7 +57,7 @@ public class AccountDAOImpl implements AccountDAO {
 
     @Override 
     public List<Account> findByCustomerId(int customerId) {
-        String query = "SELECT * FROM accounts WHERE customer_id = ?";
+        String query = "SELECT * FROM accounts WHERE customer_id = ? ORDER BY account_num";
         try (java.sql.Connection conn = ConnectionUtil.getConnection();
                 java.sql.PreparedStatement stmt = conn.prepareStatement(query)) {
                     stmt.setInt(1, customerId);
