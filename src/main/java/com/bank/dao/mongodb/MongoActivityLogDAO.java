@@ -20,7 +20,7 @@ public class MongoActivityLogDAO implements ActivityLogDAO{
 
     public MongoActivityLogDAO(){
         MongoDatabase database = MongoConnectionManager.getDatabase();
-        collection = database.getCollection("account_logs");
+        collection = database.getCollection("activity_log");
     }
 
     @Override 

@@ -6,7 +6,7 @@ import com.bank.model.ActivityLog;
 
 public interface ActivityLogDAO {
 
-    //This is for saving a new account log
+    //This is for saving a new activity log
     void create(ActivityLog log);
 
     //Finding a log using the MongoDB ID
