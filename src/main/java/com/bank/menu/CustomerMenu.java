@@ -24,8 +24,8 @@ public class CustomerMenu {
 
     }
 
-    private Integer readAccountNum() {
-        System.out.print("Enter account number (or press Enter to go back): ");
+    private Integer readAccountNum(String prompt) {
+        System.out.print(prompt + " (or press Enter to go back): ");
         String input = scanner.nextLine().trim();
         try {
             if (input.isEmpty()) {
@@ -142,7 +142,7 @@ public class CustomerMenu {
     }
 
     private void deposit() {
-        Integer accountNum = readAccountNum();
+        Integer accountNum = readAccountNum("Enter the account number to deposit into");
         if (accountNum == null) {
             return;
         }
@@ -161,7 +161,7 @@ public class CustomerMenu {
     }
 
     private void withdraw() {
-        Integer accountNum = readAccountNum();
+        Integer accountNum = readAccountNum("Enter the account number to withdraw from");
         if (accountNum == null) {
             return;
         }
@@ -180,7 +180,7 @@ public class CustomerMenu {
     }
 
     private void closeAccount() {
-        Integer accountNum = readAccountNum();
+        Integer accountNum = readAccountNum("Enter the account number to close");
         if (accountNum == null) {
             return;
         }
@@ -200,12 +200,12 @@ public class CustomerMenu {
     }
 
     private void transferFunds() {
-        Integer fromAccountNum = readAccountNum();
+        Integer fromAccountNum = readAccountNum("Enter the account number to transfer from");
         if (fromAccountNum == null) {
             return;
         }
 
-        Integer toAccountNum = readAccountNum();
+        Integer toAccountNum = readAccountNum("Enter the account number to transfer to" );
         if (toAccountNum == null) {
             return;
         }
