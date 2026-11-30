@@ -25,9 +25,12 @@ public class CustomerMenu {
     }
 
     private Integer readAccountNum() {
-        System.out.print("Enter account number: ");
+        System.out.print("Enter account number (or press Enter to go back): ");
         String input = scanner.nextLine().trim();
         try {
+            if (input.isEmpty()) {
+                return null;
+            }
             return Integer.parseInt(input);
         } catch (NumberFormatException e) {
             System.out.println("Please enter a valid account number.");
@@ -36,9 +39,12 @@ public class CustomerMenu {
     }
 
     private BigDecimal readAmount() {
-        System.out.println("Amount: $");
+        System.out.println("Amount (or press Enter to go back): $");
         String input = scanner.nextLine().trim();
         try {
+            if (input.isEmpty()) {
+                return null;
+            }
             return new BigDecimal(input);
         } catch (NumberFormatException e) {
             System.out.println("please enter a valid amount, like 50 or 25.50");
@@ -86,6 +92,7 @@ public class CustomerMenu {
     private void openAccount() {
         System.out.println("1. Checking Account");
         System.out.println("2. Savings Account");
+        System.out.println("0. Cancel and return");
         System.out.print("Select an account type: ");
         
         String choice = scanner.nextLine().trim();
@@ -98,6 +105,8 @@ public class CustomerMenu {
             case "2":
                 type = AccountType.SAVINGS;
                 break;
+            case "0":
+                return;
             default:
                 System.out.println("Invalid option. Please try again.");
                 return;
