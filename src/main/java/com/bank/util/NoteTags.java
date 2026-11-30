@@ -18,9 +18,12 @@ public final class NoteTags {
     public static final String ACCOUNT_UPDATE = "account-update";
 
     public static final Set<String> ALLOWED_TAGS = Set.of(
+        GENERAL,
         CUSTOMER_REQUEST,
         WIRE_TRANSFER,
         SUSPICIOUS_ACTIVITY,
+        RESOLVED,
+        COMPLAINT,
         FRAUD_CONCERN,
         EMPLOYEE_ACTION,
         ACCOUNT_UPDATE

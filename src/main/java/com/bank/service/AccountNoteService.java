@@ -26,7 +26,7 @@ public class AccountNoteService {
         for(String tag : tags){
             if(tag == null || tag.isBlank()){throw new IllegalArgumentException("Tags cannot be null or empty.");}
 
-        String normalized = tag.trim().toLowerCase(java.util.Locale.ROOT);
+        String normalized = tag.trim().toLowerCase(Locale.ROOT);
         
         if(!NoteTags.isAllowed(normalized)){throw new IllegalArgumentException("Invalid tag: " + normalized);}
         if(!normalizedTags.contains(normalized)){normalizedTags.add(normalized);}

@@ -27,7 +27,7 @@ class MongoActivityLogDAOTest {
     }
 
     private ActivityLog createTestlog(int account_num, int employee_id){
-        return new ActivityLog(account_num, 5001, employee_id, "LOG", "Test activity log", "This is a test activity log", List.of("testing", "customer-service"));
+        return new ActivityLog(account_num, 5001, employee_id, "LOG", "Test activity log", "This is a test activity log", List.of("general", "customer-request"));
     }
 
     //Tests the saving of the log and generation of the ID

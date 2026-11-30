@@ -27,7 +27,7 @@ class MongoAccountNoteDAOTest {
     }
 
     private AccountNote createTestNote(int account_num, int employee_id){
-        return new AccountNote(account_num, 5001, employee_id, "NOTE", "Test account Note", "This is a test account note", List.of("testing", "customer-service"));
+        return new AccountNote(account_num, 5001, employee_id, "NOTE", "Test account Note", "This is a test account note", List.of("general", "customer-request"));
     }
 
     //Tests the saving of the note and generation of the ID

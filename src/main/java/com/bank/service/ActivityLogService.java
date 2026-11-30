@@ -2,9 +2,12 @@ package com.bank.service;
 
 import com.bank.dao.ActivityLogDAO;
 import com.bank.model.ActivityLog;
+import com.bank.util.NoteTags;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Locale;
 
 public class ActivityLogService {
     private final ActivityLogDAO logDAO;
@@ -24,14 +27,50 @@ public class ActivityLogService {
         if(description == null || description.isBlank()){throw new IllegalArgumentException("log description is required.");}
     }
 
+    private List<String> normalizeTags(List<String> tags) {
+
+    if (tags == null || tags.isEmpty()) {
+        return List.of();
+    }
+
+    List<String> normalizedTags = new ArrayList<>();
+
+    for (String tag : tags) {
+
+        if (tag == null || tag.isBlank()) {
+            throw new IllegalArgumentException(
+                "Tags cannot be null or empty."
+            );
+        }
+
+        String normalized = tag.trim().toLowerCase(Locale.ROOT);
+
+        if (!NoteTags.isAllowed(normalized)){throw new IllegalArgumentException("Invalid tag:" + normalized);}
+        if (!normalizedTags.contains(normalized)){normalizedTags.add(normalized);
+        }
+    }
+
+    return normalizedTags;
+    }
+
     //Records employee action on customer account
     public void recordActivity(int account_num, int transaction_id, int employee_id,
-                               String type, String title, String description,
-                               List<String> tags){
-        
+                            String type, String title, String description,
+                            List<String> tags) {
+
         validateActivity(account_num, employee_id, type, title, description);
 
-        ActivityLog log = new ActivityLog(account_num, transaction_id, employee_id, type, title, description, tags);
+        List<String> normalizedTags = normalizeTags(tags);
+
+        ActivityLog log = new ActivityLog(
+            account_num,
+            transaction_id,
+            employee_id,
+            type,
+            title,
+            description,
+            normalizedTags
+        );
 
         logDAO.create(log);
     }
