@@ -4,16 +4,19 @@ import java.util.Scanner;
 import com.bank.model.Customer;
 import com.bank.service.AccountService;
 import com.bank.service.CustomerService;
+import com.bank.service.TransactionService;
 
 public class MainMenu {
     private final Scanner scanner;
     private final CustomerService customerService;
     private final AccountService accountService;
+    private final TransactionService transactionService;
 
-    public MainMenu(Scanner scanner, CustomerService customerService, AccountService accountService) {
+    public MainMenu(Scanner scanner, CustomerService customerService, AccountService accountService, TransactionService transactionService) {
         this.scanner = scanner;
         this.customerService = customerService;
         this.accountService = accountService;
+        this.transactionService = transactionService;
     }
 
     public void display() {
@@ -79,7 +82,7 @@ public class MainMenu {
         try {
             Customer customer = customerService.login(username, password);
             System.out.println("Login successful. Welcome back, " + customer.getFirstName() + ".");
-            CustomerMenu customerMenu = new CustomerMenu(scanner, customer, accountService);
+            CustomerMenu customerMenu = new CustomerMenu(scanner, customer, accountService, transactionService);
             customerMenu.start();
         } catch (Exception e) {
             System.out.println("Login failed: " + e.getMessage());

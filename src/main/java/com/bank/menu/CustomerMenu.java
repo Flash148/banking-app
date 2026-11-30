@@ -1,22 +1,49 @@
 package com.bank.menu;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Scanner;
 
+import com.bank.exception.InvalidTransactionException;
 import com.bank.model.Account;
 import com.bank.model.AccountType;
 import com.bank.model.Customer;
 import com.bank.service.AccountService;
-
+import com.bank.service.TransactionService;
 
 public class CustomerMenu {
     private final Scanner scanner;
     private final Customer customer;
     private final AccountService accountService;
+    private final TransactionService transactionService;
 
-    public CustomerMenu(Scanner scanner, Customer customer, AccountService accountService) {
+    public CustomerMenu(Scanner scanner, Customer customer, AccountService accountService, TransactionService transactionService) {
         this.scanner = scanner;
         this.customer = customer;
         this.accountService = accountService;
+        this.transactionService = transactionService;
+
+    }
+
+    private Integer readAccountNum() {
+        System.out.print("Enter account number: ");
+        String input = scanner.nextLine().trim();
+        try {
+            return Integer.parseInt(input);
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter a valid account number.");
+        }
+        return null;
+    }
+
+    private BigDecimal readAmount() {
+        System.out.println("Amount: $");
+        String input = scanner.nextLine().trim();
+        try {
+            return new BigDecimal(input);
+        } catch (NumberFormatException e) {
+            System.out.println("please enter a valid amount, like 50 or 25.50");
+        }
+        return null;
     }
 
     public void start() {
@@ -26,6 +53,8 @@ public class CustomerMenu {
             System.out.println("===== Customer Menu =====");
             System.out.println("1. Open an account");
             System.out.println("2. View my accounts");
+            System.out.println("3. Make a deposit");
+            System.out.println("4. Make a withdrawal");
             System.out.println("0. Logout");
             System.out.print("Select an option: ");
 
@@ -40,6 +69,12 @@ public class CustomerMenu {
                 case "0":
                     loggedIn = false;
                     System.out.println("Successfully logged out.");
+                    break;
+                case "3":
+                    deposit();
+                    break;
+                case "4":
+                    withdraw();
                     break;
                 default:
                     System.out.println("Invalid option. Please try again.");
@@ -88,5 +123,44 @@ public class CustomerMenu {
         }
 
     }
+
+    private void deposit() {
+        Integer accountNum = readAccountNum();
+        if (accountNum == null) {
+            return;
+        }
+
+        BigDecimal amount = readAmount();
+        if (amount == null) {
+            return;
+        }
+
+        try {
+            Account account = transactionService.deposit(customer.getCustomerId(), accountNum, amount);
+            System.out.println("Deposited $" + amount + " into account # " + account.getAccountNum());
+        } catch (InvalidTransactionException e) {
+            System.out.println("Failed to deposit: " + e.getMessage());
+        }
+    }
+
+    private void withdraw() {
+        Integer accountNum = readAccountNum();
+        if (accountNum == null) {
+            return;
+        }
+
+        BigDecimal amount = readAmount();
+        if (amount == null) {
+            return;
+        }
+
+        try {
+            Account account = transactionService.withdraw(customer.getCustomerId(), accountNum, amount);
+            System.out.println("Withdrew $" + amount + " from account #" + account.getAccountNum());
+        } catch (InvalidTransactionException e) {
+            System.out.println("Failed to withdraw: " + e.getMessage());
+        }
+    }
+
 
 }

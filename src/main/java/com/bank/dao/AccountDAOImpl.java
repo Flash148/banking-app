@@ -82,11 +82,29 @@ public class AccountDAOImpl implements AccountDAO {
 
     @Override 
     public void changeStatus(int accountNum, AccountStatus status) {
+        String query = "UPDATE accounts SET status = ? WHERE account_num = ?";
+        try (java.sql.Connection conn = ConnectionUtil.getConnection();
+                java.sql.PreparedStatement stmt = conn.prepareStatement(query)) {
+                    stmt.setString(1, status.name());
+                    stmt.setInt(2, accountNum);
+                    stmt.executeUpdate();
+                } catch (java.sql.SQLException e) {
+                    throw new RuntimeException("Error changing status for account " + accountNum, e);
+            }
         
     }
 
     @Override 
     public void changeBalance(int accountNum, BigDecimal balance) {
+        String query = "UPDATE accounts SET balance = ? WHERE account_num = ?";
+        try (java.sql.Connection conn = ConnectionUtil.getConnection();
+                java.sql.PreparedStatement stmt = conn.prepareStatement(query)) {
+                    stmt.setBigDecimal(1, balance);
+                    stmt.setInt(2, accountNum);
+                    stmt.executeUpdate();
+                } catch (java.sql.SQLException e) {
+                    throw new RuntimeException("Error changing balance for account " + accountNum, e);
+                }
     
     }
 }

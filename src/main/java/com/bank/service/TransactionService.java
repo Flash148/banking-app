@@ -1,0 +1,73 @@
+package com.bank.service;
+
+import java.math.BigDecimal;
+
+import com.bank.dao.AccountDAO;
+import com.bank.dao.TransactionDAO;
+import com.bank.exception.InsufficientFundsException;
+import com.bank.exception.InvalidTransactionException;
+import com.bank.exception.TransactionOnClosedException;
+import com.bank.model.Account;
+import com.bank.model.AccountStatus;
+import com.bank.model.Transaction;
+import com.bank.model.TransactionType;
+
+public class TransactionService {
+    private final TransactionDAO transactionDAO;
+    private final AccountDAO accountDAO;
+
+    public TransactionService(AccountDAO accountDAO, TransactionDAO transactionDAO) {
+        this.transactionDAO = transactionDAO;
+        this.accountDAO = accountDAO;
+    }
+
+    public Account deposit(int customerId, int accountNum, BigDecimal amount) throws InvalidTransactionException {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidTransactionException("Invalid deposit amount. Amount must be greater than zero");
+        }
+        Account account = accountDAO.findById(accountNum);
+        if (account == null || account.getCustomerId() != customerId) {
+            throw new InvalidTransactionException("Account not found for account number: " + accountNum);
+        }
+        if (account.getStatus() != AccountStatus.ACTIVE) {
+            throw new TransactionOnClosedException("This account is " + account.getStatus() + ". Please contact the bank for assistance.");
+        }
+
+        BigDecimal newBalance = account.getBalance().add(amount);
+        accountDAO.changeBalance(accountNum, newBalance);
+        
+        transactionDAO.create(new Transaction(
+            0, TransactionType.DEPOSIT, amount, null, null, accountNum, newBalance)
+        );
+        
+        account.setBalance(newBalance);
+        return account;
+    }
+
+    public Account withdraw(int customerId, int accountNum, BigDecimal amount) throws InvalidTransactionException {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidTransactionException("Invalid withdrawal amount. Amount must be greater than zero");
+        }
+        Account account = accountDAO.findById(accountNum);
+        if (account == null || account.getCustomerId() != customerId) {
+            throw new InvalidTransactionException("Account not found for account number: " + accountNum);
+        }
+
+        if (account.getStatus() != AccountStatus.ACTIVE) {
+            throw new TransactionOnClosedException("This account is " + account.getStatus() + ". Please contact the bank for assistance.");
+        }
+
+        BigDecimal newBalance = account.getBalance().subtract(amount);
+        if (newBalance.compareTo(BigDecimal.ZERO) < 0) {
+            throw new InsufficientFundsException("Insufficient funds for withdrawal. Your balance is " + account.getBalance());
+        }
+        accountDAO.changeBalance(accountNum, newBalance);
+
+        transactionDAO.create(new Transaction(
+            0, TransactionType.WITHDRAWAL, amount, null, null, accountNum, newBalance)
+        );
+        account.setBalance(newBalance);
+        return account;
+    }
+    
+}
