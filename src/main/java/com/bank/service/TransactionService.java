@@ -21,6 +21,8 @@ public class TransactionService {
         this.accountDAO = accountDAO;
     }
 
+
+
     public Account deposit(int customerId, int accountNum, BigDecimal amount) throws InvalidTransactionException {
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidTransactionException("Invalid deposit amount. Amount must be greater than zero");
@@ -43,6 +45,8 @@ public class TransactionService {
         account.setBalance(newBalance);
         return account;
     }
+
+
 
     public Account withdraw(int customerId, int accountNum, BigDecimal amount) throws InvalidTransactionException {
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
@@ -68,6 +72,36 @@ public class TransactionService {
         );
         account.setBalance(newBalance);
         return account;
+    }
+
+    
+
+    public void transfer(int customerId, int fromAccountNum, int toAccountNum, BigDecimal amount) throws InvalidTransactionException {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidTransactionException("Invalid transfer amount. Amount must be greater than zero");
+        }
+        if (fromAccountNum == toAccountNum) {
+            throw new InvalidTransactionException("Cannot transfer to the same account");
+        }
+
+        Account fromAcc = accountDAO.findById(fromAccountNum);
+        if (fromAcc == null || fromAcc.getCustomerId() != customerId) {
+            throw new InvalidTransactionException("Account not found for account number: " + fromAccountNum);
+        }
+        if (fromAcc.getStatus() != AccountStatus.ACTIVE) {
+            throw new TransactionOnClosedException("This account is " + fromAcc.getStatus() + ". Please contact the bank for assistance.");
+        }
+        if (fromAcc.getBalance().compareTo(amount) < 0) {
+            throw new InsufficientFundsException("Insufficient funds. Your balance is " + fromAcc.getBalance());
+        }
+
+
+        Account toAcc = accountDAO.findById(toAccountNum);
+        if (toAcc == null || toAcc.getStatus() != AccountStatus.ACTIVE) {
+            throw new InvalidTransactionException("Account not found or inactive for account number: " + toAccountNum);
+        }
+
+        transactionDAO.transfer(fromAccountNum, toAccountNum, amount, null);
     }
     
 }
