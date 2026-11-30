@@ -5,10 +5,12 @@ import java.util.Scanner;
 import com.bank.dao.AccountDAOImpl;
 import com.bank.dao.CustomerDAOImpl;
 import com.bank.dao.TransactionDAOImpl;
+import com.bank.dao.EmployeeDAOImpl;
 import com.bank.menu.MainMenu;
 import com.bank.service.AccountService;
 import com.bank.service.CustomerService;
 import com.bank.service.TransactionService;
+import com.bank.service.EmployeeService;
 
 
 public class App {
@@ -20,7 +22,8 @@ public class App {
         CustomerService service = new CustomerService(new CustomerDAOImpl());
         AccountService accountService = new AccountService(new AccountDAOImpl());
         TransactionService transactionService = new TransactionService(new AccountDAOImpl(), new TransactionDAOImpl());
-        MainMenu menu = new MainMenu(scanner, service, accountService, transactionService);
+        EmployeeService employeeService = new EmployeeService(new EmployeeDAOImpl());
+        MainMenu menu = new MainMenu(scanner, service, accountService, transactionService, employeeService);
 
         menu.display();
         scanner.close();
