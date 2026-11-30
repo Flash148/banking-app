@@ -62,6 +62,7 @@ public class CustomerMenu {
             System.out.println("3. Make a deposit");
             System.out.println("4. Make a withdrawal");
             System.out.println("5. Close account");
+            System.out.println("6. Transfer funds");
             System.out.println("0. Logout");
             System.out.print("Select an option: ");
 
@@ -85,6 +86,9 @@ public class CustomerMenu {
                     break;
                 case "5":
                     closeAccount();
+                    break;
+                case "6":
+                    transferFunds();
                     break;
                 default:
                     System.out.println("Invalid option. Please try again.");
@@ -192,6 +196,30 @@ public class CustomerMenu {
             System.out.println("Account #" + accountNum + " has been closed.");
         } catch (InvalidTransactionException e) {
             System.out.println("Failed to close account: " + e.getMessage());
+        }
+    }
+
+    private void transferFunds() {
+        Integer fromAccountNum = readAccountNum();
+        if (fromAccountNum == null) {
+            return;
+        }
+
+        Integer toAccountNum = readAccountNum();
+        if (toAccountNum == null) {
+            return;
+        }
+
+        BigDecimal amount = readAmount();
+        if (amount == null) {
+            return;
+        }
+
+        try {
+            transactionService.transfer(customer.getCustomerId(), fromAccountNum, toAccountNum, amount);
+            System.out.println("Transferred $" + amount + " from account #" + fromAccountNum + " to account #" + toAccountNum);
+        } catch (InvalidTransactionException e) {
+            System.out.println("Failed to transfer funds: " + e.getMessage());
         }
     }
 

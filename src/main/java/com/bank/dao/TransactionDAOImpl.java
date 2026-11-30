@@ -93,7 +93,7 @@ public class TransactionDAOImpl implements TransactionDAO {
     } 
 
     private void insertTransaction(java.sql.Connection conn, int accountNum, TransactionType type, BigDecimal amount, BigDecimal balance, Integer initiatedByEmployeeId) throws SQLException {
-        String sql = "INSERT INTO transactions (account_num, type, amount, balance, initiated_by_employee_id) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO transactions (account_num, transaction_type, amount, resulting_balance, initiated_by_employee_id) VALUES (?, ?, ?, ?, ?)";
         try (java.sql.PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, accountNum);
             stmt.setString(2, type.name());
