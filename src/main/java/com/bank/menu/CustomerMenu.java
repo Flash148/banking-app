@@ -77,5 +77,17 @@ public class CustomerMenu {
         }
     }
 
+    private void viewAccounts() {
+        List<Account> accounts = accountService.getAccountsByCustomerId(customer.getCustomerId());
+        if (accounts.isEmpty()) {
+            System.out.println("You do not have any accounts.");
+            return;
+        }
+        System.out.println("Your accounts:");
+        for (Account account : accounts) {
+            System.out.println(account.getAccountType() + " account #" + account.getAccountNum());
+        }
+
+    }
 
 }
