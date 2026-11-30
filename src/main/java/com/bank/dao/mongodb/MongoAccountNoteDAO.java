@@ -79,4 +79,14 @@ public class MongoAccountNoteDAO implements AccountNoteDAO{
         }
         return notes;
     }
+
+    @Override
+    public List<AccountNote> findByAnyTag(List<String> tags){
+        List<AccountNote> results = new ArrayList<>();
+
+        for(Document document : collection.find(new Document("tags", new Document("$in", tags)))){
+            results.add(convertDocument(document));
+        }
+        return results;
+    }
 }

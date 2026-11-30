@@ -17,4 +17,6 @@ public interface AccountNoteDAO {
 
     //Finding notes associated with an employee
     List<AccountNote> findByEmployeeID(int employee_id);
+
+    List<AccountNote> findByAnyTag(List<String> tags);
 }
