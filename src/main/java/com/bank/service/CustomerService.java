@@ -74,5 +74,12 @@ public class CustomerService {
         }
         return customerDAO.searchByName(name.trim());
     }
+
+    public Customer findByUsername(String username) throws ValidationException {
+        if (username == null || username.isBlank()) {
+            throw new ValidationException("Please enter a username.");
+        }
+        return customerDAO.findByUsername(username);
+    }
     
 }

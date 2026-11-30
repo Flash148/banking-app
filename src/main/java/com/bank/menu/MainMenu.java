@@ -24,7 +24,7 @@ public class MainMenu {
         this.employeeService = employeeService;
     }
 
-    public void display() {
+    public void display() throws ValidationException {
         boolean running = true;
 
         while (running) {
@@ -111,7 +111,7 @@ public class MainMenu {
         customerMenu.start();
     }
 
-    private void employeeLogin() {
+    private void employeeLogin() throws ValidationException {
         System.out.println();
         System.out.println("--- Employee Login ---");
         System.out.print("Enter username: ");

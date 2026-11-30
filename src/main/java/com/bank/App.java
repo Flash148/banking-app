@@ -4,17 +4,18 @@ import java.util.Scanner;
 
 import com.bank.dao.AccountDAOImpl;
 import com.bank.dao.CustomerDAOImpl;
-import com.bank.dao.TransactionDAOImpl;
 import com.bank.dao.EmployeeDAOImpl;
+import com.bank.dao.TransactionDAOImpl;
+import com.bank.exception.ValidationException;
 import com.bank.menu.MainMenu;
 import com.bank.service.AccountService;
 import com.bank.service.CustomerService;
-import com.bank.service.TransactionService;
 import com.bank.service.EmployeeService;
+import com.bank.service.TransactionService;
 
 
 public class App {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws ValidationException {
         System.out.println("Welcome to the Banking App!");
         Scanner scanner = new Scanner(System.in);
 
