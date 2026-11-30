@@ -27,18 +27,7 @@ public class App {
     scanner.close();
     
 
-    try {
-        Customer c = service.register("mike1", "Mike", "R", "secret123");
-        System.out.println("Registered " + c.getUsername() + " with ID: " + c.getCustomerId());
-
-        Customer loggedIn = service.login("mike1", "secret123");
-        System.out.println("Login OK: welcome " + loggedIn.getUsername());
-
-        service.login("mike1", "wrongpassword");
-    } catch (Exception e) {
-        System.out.println("Error: " + e.getMessage());
-        }
-    }
+    
 }
     
 
