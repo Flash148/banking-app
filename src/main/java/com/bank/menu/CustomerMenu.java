@@ -61,6 +61,7 @@ public class CustomerMenu {
             System.out.println("2. View my accounts");
             System.out.println("3. Make a deposit");
             System.out.println("4. Make a withdrawal");
+            System.out.println("5. Close account");
             System.out.println("0. Logout");
             System.out.print("Select an option: ");
 
@@ -81,6 +82,9 @@ public class CustomerMenu {
                     break;
                 case "4":
                     withdraw();
+                    break;
+                case "5":
+                    closeAccount();
                     break;
                 default:
                     System.out.println("Invalid option. Please try again.");
@@ -168,6 +172,26 @@ public class CustomerMenu {
             System.out.println("Withdrew $" + amount + " from account #" + account.getAccountNum());
         } catch (InvalidTransactionException e) {
             System.out.println("Failed to withdraw: " + e.getMessage());
+        }
+    }
+
+    private void closeAccount() {
+        Integer accountNum = readAccountNum();
+        if (accountNum == null) {
+            return;
+        }
+
+        System.out.println("Are you sure you want to close account #" + accountNum + "? (yes/no)");
+        String confirmation = scanner.nextLine();
+        if (!confirmation.equalsIgnoreCase("yes")) {
+            System.out.println("Account closure cancelled."); return;
+        }
+
+        try {
+            accountService.closeAccount(customer.getCustomerId(), accountNum);
+            System.out.println("Account #" + accountNum + " has been closed.");
+        } catch (InvalidTransactionException e) {
+            System.out.println("Failed to close account: " + e.getMessage());
         }
     }
 
