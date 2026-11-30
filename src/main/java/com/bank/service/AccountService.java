@@ -1,5 +1,6 @@
 package com.bank.service;
 import com.bank.dao.AccountDAO;
+import com.bank.exception.InvalidTransactionException;
 import com.bank.model.Account;
 import com.bank.model.AccountStatus;
 import com.bank.model.AccountType;
@@ -20,6 +21,20 @@ public class AccountService {
 
     public List<Account> getAccountsForCustomer(int customerId) {
         return accountDAO.findByCustomerId(customerId);
+    }
+
+    public void closeAccount(int customerId, int accountNum) throws InvalidTransactionException {
+        Account account = accountDAO.findById(accountNum);
+        if (account == null || account.getCustomerId() != customerId) {
+            throw new InvalidTransactionException("Invalid account or unauthorized access.");
+        } else if (account.getStatus() == AccountStatus.CLOSED) {
+            throw new InvalidTransactionException("This account is already closed");
+        } else if (account.getStatus() == AccountStatus.FROZEN) {
+            throw new InvalidTransactionException("This account is frozen. Please contact bank for assistance");
+        } else if (account.getBalance().compareTo(BigDecimal.ZERO) != 0) {
+            throw new InvalidTransactionException("Account still has a balance of $" + account.getBalance() + ". Withdraw or transfer funds before closing.");
+        }
+        accountDAO.changeStatus(accountNum, AccountStatus.CLOSED);
     }
     
 }
