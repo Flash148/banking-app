@@ -2,14 +2,20 @@ package com.bank.menu;
 import java.util.Scanner;
 
 import com.bank.model.Employee;
+import com.bank.service.AccountService;
+import com.bank.service.CustomerService;
 
 public class EmployeeMenu {
     private final Scanner scanner;
     private final Employee employee;
+    private final CustomerService customerService;
+    private final AccountService accountService;
 
-    public EmployeeMenu(Scanner scanner, Employee employee) {
+    public EmployeeMenu(Scanner scanner, Employee employee, CustomerService customerService, AccountService accountService) {
         this.scanner = scanner;
         this.employee = employee;
+        this.customerService = customerService;
+        this.accountService = accountService;
     }
 
     public void displayMenu() {
