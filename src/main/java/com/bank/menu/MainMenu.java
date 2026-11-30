@@ -2,15 +2,18 @@ package com.bank.menu;
 import java.util.Scanner;
 
 import com.bank.model.Customer;
+import com.bank.service.AccountService;
 import com.bank.service.CustomerService;
 
 public class MainMenu {
     private final Scanner scanner;
     private final CustomerService customerService;
+    private final AccountService accountService;
 
-    public MainMenu(Scanner scanner, CustomerService customerService) {
+    public MainMenu(Scanner scanner, CustomerService customerService, AccountService accountService) {
         this.scanner = scanner;
         this.customerService = customerService;
+        this.accountService = accountService;
     }
 
     public void display() {
@@ -76,6 +79,8 @@ public class MainMenu {
         try {
             Customer customer = customerService.login(username, password);
             System.out.println("Login successful. Welcome back, " + customer.getFirstName() + ".");
+            CustomerMenu customerMenu = new CustomerMenu(scanner, customer, accountService);
+            customerMenu.start();
         } catch (Exception e) {
             System.out.println("Login failed: " + e.getMessage());
         }
