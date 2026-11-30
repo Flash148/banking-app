@@ -1,6 +1,7 @@
 package com.bank.menu;
 import java.util.Scanner;
 
+import com.bank.exception.ValidationException;
 import com.bank.model.Customer;
 import com.bank.service.AccountService;
 import com.bank.service.CustomerService;
@@ -31,8 +32,10 @@ public class MainMenu {
             System.out.println("0. Exit");
             System.out.print("Please select an option: ");
 
-            String choice = scanner.nextLine();
-            switch (choice) {
+            String choice = scanner.nextLine().trim();
+            
+            try {
+                switch (choice) {
                 case "1":
                     register();
                     break;
@@ -45,6 +48,13 @@ public class MainMenu {
                     break;
                 default:
                     System.out.println("Invalid option. Please enter 1, 2, or 0.");
+                    break;
+                }
+            } catch (RuntimeException e) {
+                System.out.println("An error occurred: " + e.getMessage());
+                if (e.getCause() != null) {
+                    System.out.println("Cause by: " + e.getCause().getMessage());
+                }
             }
 
         }
@@ -79,14 +89,18 @@ public class MainMenu {
         System.out.print("Enter password: ");
         String password = scanner.nextLine();
 
+        Customer customer;
         try {
-            Customer customer = customerService.login(username, password);
-            System.out.println("Login successful. Welcome back, " + customer.getFirstName() + ".");
-            CustomerMenu customerMenu = new CustomerMenu(scanner, customer, accountService, transactionService);
-            customerMenu.start();
-        } catch (Exception e) {
-            System.out.println("Login failed: " + e.getMessage());
+            customer = customerService.login(username, password);
+
+        } catch (ValidationException e) {
+            System.out.println("Login failed! " + e.getMessage());
+            return; 
         }
+
+        System.out.println("Login successful. Welcome back, " + customer.getFirstName() + ".");
+        CustomerMenu customerMenu = new CustomerMenu(scanner, customer, accountService, transactionService);
+        customerMenu.start();
     }
     
 }
