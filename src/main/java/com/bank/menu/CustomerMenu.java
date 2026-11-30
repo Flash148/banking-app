@@ -1,5 +1,6 @@
 package com.bank.menu;
 import java.math.BigDecimal;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Scanner;
 
@@ -16,6 +17,8 @@ public class CustomerMenu {
     private final Customer customer;
     private final AccountService accountService;
     private final TransactionService transactionService;
+
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("MMM d, yyyy, h:mm a");
 
     public CustomerMenu(Scanner scanner, Customer customer, AccountService accountService, TransactionService transactionService) {
         this.scanner = scanner;
@@ -236,10 +239,10 @@ public class CustomerMenu {
 
         try {
             List<Transaction> transactions = transactionService.getHistory(customer.getCustomerId(), accountNum);
-            System.out.printf("%-20s %14s %12s %14s%n", "Date", "Type", "Amount", "Balance");
+            System.out.printf("%-22s %14s %12s %14s%n", "Date", "Type", "Amount", "Balance");
             for (Transaction t : transactions) {
-                System.out.printf("%-20s %14s %12s %14s%n",
-                    t.getCreatedAt().withNano(0),
+                System.out.printf("%-22s %14s %12s %14s%n",
+                    t.getCreatedAt().withNano(0).format(DATE_FORMAT),
                     t.getTransactionType(),
                     "$" + t.getAmount(),
                     "$" +t.getResultingBalance());
