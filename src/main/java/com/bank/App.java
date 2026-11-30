@@ -6,7 +6,6 @@ import com.bank.dao.AccountDAOImpl;
 import com.bank.dao.CustomerDAOImpl;
 import com.bank.dao.TransactionDAOImpl;
 import com.bank.menu.MainMenu;
-import com.bank.model.Customer;
 import com.bank.service.AccountService;
 import com.bank.service.CustomerService;
 import com.bank.service.TransactionService;
@@ -18,15 +17,15 @@ public class App {
         Scanner scanner = new Scanner(System.in);
 
 
-    CustomerService service = new CustomerService(new CustomerDAOImpl());
-    AccountService accountService = new AccountService(new AccountDAOImpl());
-    TransactionService transactionService = new TransactionService(new AccountDAOImpl(), new TransactionDAOImpl());
-    MainMenu menu = new MainMenu(scanner, service, accountService, transactionService);
+        CustomerService service = new CustomerService(new CustomerDAOImpl());
+        AccountService accountService = new AccountService(new AccountDAOImpl());
+        TransactionService transactionService = new TransactionService(new AccountDAOImpl(), new TransactionDAOImpl());
+        MainMenu menu = new MainMenu(scanner, service, accountService, transactionService);
 
-    menu.display();
-    scanner.close();
+        menu.display();
+        scanner.close();
     
-
+    }
     
 }
     
