@@ -1,4 +1,5 @@
 package com.bank.menu;
+import com.bank.exception.InvalidTransactionException;
 import java.util.List;
 import java.util.Scanner;
 
@@ -7,6 +8,7 @@ import com.bank.exception.ValidationException;
 import com.bank.model.Account;
 import com.bank.model.Customer;
 import com.bank.model.Employee;
+import com.bank.model.Transaction;
 import com.bank.service.AccountService;
 import com.bank.service.CustomerService;
 import com.bank.service.TransactionService;
@@ -51,6 +53,7 @@ public class EmployeeMenu {
         System.out.println("3. View an account's transaction history");
         System.out.println("4. Freeze an account");
         System.out.println("5. Unfreeze an account");
+        System.out.println("6. Wire Transfer");
         System.out.println("7. Account notes");
         System.out.println("8. Activity log");
         System.out.println("0. Logout");
@@ -66,7 +69,7 @@ public class EmployeeMenu {
                 viewCustomerAccounts();
                 break;
             case "3": 
-                System.out.println("Coming soon...");
+                viewAccountHistory();
                 break;
             case "4": 
                 freezeAccount();
@@ -74,10 +77,10 @@ public class EmployeeMenu {
             case "5": 
                 unfreezeAccount();
                 break;
-            case "7": 
+            case "6": 
                 System.out.println("Coming soon...");
                 break;
-            case "8":
+            case "7":
                 System.out.println("Coming soon...");
                 break;
             case "0":
@@ -153,6 +156,35 @@ public class EmployeeMenu {
             System.out.println(" ID " + account.getAccountNum() + " - " + account.getAccountType() + " - $" + account.getBalance() + " - " + account.getStatus());
         }
     }
+
+
+
+    private void viewAccountHistory() {
+        Integer accountNum = readAccountNum("Enter the account number to view history");
+        if (accountNum == null) {
+            return;
+        }
+
+        List<Transaction> history;
+        try {
+            history = transactionService.getAccountHistory(accountNum);
+        } catch (InvalidTransactionException e) {
+            System.out.println("An error occurred: " + e.getMessage());
+            return;
+        }
+        if (history.isEmpty()) {
+            System.out.println("No transaction history found for account #" + accountNum);
+            return;
+        }
+
+        System.out.println("Transaction history for account #" + accountNum + ":");
+        for (Transaction transaction : history) {
+            System.out.println(" ID " + transaction.getTransactionId() + " - " + transaction.getTransactionType() + " - $" + transaction.getAmount() + " - balance $" + transaction.getResultingBalance()
+            + " - " + transaction.getCreatedAt().withNano(0) + (transaction.getInitiatedByEmployeeId() != null ? " - by employee #" + transaction.getInitiatedByEmployeeId() : ""));
+        }
+    }
+
+
 
     private void freezeAccount()  {
         Integer accountNum = readAccountNum("Enter the account number to freeze");

@@ -84,13 +84,14 @@ public class CustomerDAOImpl implements CustomerDAO {
     @Override
     public List<Customer> searchByName(String name) {
         List<Customer> customers = new ArrayList<>();
-        String query = "SELECT * FROM customers WHERE first_name ILIKE ? OR last_name ILIKE ? ORDER BY last_name, first_name";
+        String query = "SELECT * FROM customers WHERE first_name ILIKE ? OR last_name ILIKE ?  OR username ILIKE ? ORDER BY last_name, first_name";
         try (java.sql.Connection conn = com.bank.util.ConnectionUtil.getConnection();
                PreparedStatement ps = conn.prepareStatement(query)) {
                 
                 String pattern = "%" + name + "%";
                 ps.setString(1, pattern);
                 ps.setString(2, pattern);
+                ps.setString(3, pattern);
 
                 ResultSet rs = ps.executeQuery();
                 while (rs.next()) {
