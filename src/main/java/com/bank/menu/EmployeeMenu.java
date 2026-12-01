@@ -168,7 +168,7 @@ public class EmployeeMenu {
         }
 
         try {
-            accountService.freezeAccount(0, accountNum);;
+            accountService.freezeAccount(employee.getEmployeeId(), accountNum);;
             System.out.println("Account #" + accountNum + " has been frozen.");
         } catch (InvalidTransactionException e) {
             System.out.println("An error occurred: " + e.getMessage());
