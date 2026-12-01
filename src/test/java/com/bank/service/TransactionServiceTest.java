@@ -125,12 +125,12 @@ public class TransactionServiceTest {
     }
 
     @Test
-    void transfer_validRecordsEmployeeId() throws Exception {
-        when(accountDAO.findById(1)).thenReturn(account(1, CUSTOMER_ID, AccountStatus.ACTIVE, "100.00"));
-        when(accountDAO.findById(2)).thenReturn(account(2, CUSTOMER_ID, AccountStatus.ACTIVE, "50.00"));
+    void wireTransfer_valid_recordsEmployeeId() throws Exception {
+        when(accountDAO.findById(1)).thenReturn(account(1, CUSTOMER_ID, AccountStatus.ACTIVE, "500.00"));
+        when(accountDAO.findById(2)).thenReturn(account(2, 50, AccountStatus.ACTIVE, "0.00"));
 
-        service.wireTransfer(7, 1, 2, new BigDecimal("200.00"));
+        service.wireTransfer(7, 1, 2, new BigDecimal("200.00"));   // employee #7
+
         verify(transactionDAO).transfer(1, 2, new BigDecimal("200.00"), 7);
-
     }
 }
