@@ -26,6 +26,12 @@
             <artifactId>mongodb-driver-sync</artifactId>
             <version>5.14.0</version>
         </dependency>
+        <!--Dotenv for environment variables-->
+        <dependency>
+            <groupId>io.github.cdimascio</groupId>
+            <artifactId>dotenv-java</artifactId>
+            <version>3.2.0</version>
+        </dependency>
         <!--Password Hashing-->
         <dependency>
             <groupId>org.mindrot</groupId>

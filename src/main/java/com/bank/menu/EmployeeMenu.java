@@ -1,5 +1,6 @@
 package com.bank.menu;
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
@@ -12,6 +13,10 @@ import com.bank.model.Transaction;
 import com.bank.service.AccountService;
 import com.bank.service.CustomerService;
 import com.bank.service.TransactionService;
+import com.bank.service.AccountNoteService;
+import com.bank.service.ActivityLogService;
+import com.bank.model.AccountNote;
+import com.bank.model.ActivityLog;
 
 
 public class EmployeeMenu {
@@ -20,13 +25,17 @@ public class EmployeeMenu {
     private final CustomerService customerService;
     private final AccountService accountService;
     private final TransactionService transactionService;
+    private final AccountNoteService accountNoteService;
+    private final ActivityLogService activityLogService;
 
-    public EmployeeMenu(Scanner scanner, Employee employee, CustomerService customerService, AccountService accountService, TransactionService transactionService) {
+    public EmployeeMenu(Scanner scanner, Employee employee, CustomerService customerService, AccountService accountService, TransactionService transactionService, AccountNoteService accountNoteService, ActivityLogService activityLogService) {
         this.scanner = scanner;
         this.employee = employee;
         this.customerService = customerService;
         this.accountService = accountService;
         this.transactionService = transactionService;
+        this.accountNoteService = accountNoteService;
+        this.activityLogService = activityLogService;
     }
 
     private Integer readAccountNum(String prompt) {
@@ -96,7 +105,10 @@ public class EmployeeMenu {
                 wireTransfer();
                 break;
             case "7":
-                System.out.println("Coming soon...");
+                accountNotesMenu();
+                break;
+            case "8":
+                viewActivityLogs();
                 break;
             case "0":
                 loggedIn = false;
@@ -217,6 +229,8 @@ public class EmployeeMenu {
         try {
             accountService.freezeAccount(employee.getEmployeeId(), accountNum);
             System.out.println("Account #" + accountNum + " has been frozen.");
+            activityLogService.recordActivity(accountNum, 0, employee.getEmployeeId(), "ACCOUNT_STATUS", "Account Frozen", "Employee froze account #" + accountNum, List.of("account-update", "employee-action"));
+
         } catch (InvalidTransactionException e) {
             System.out.println("An error occurred: " + e.getMessage());
         }
@@ -237,6 +251,8 @@ public class EmployeeMenu {
         try {
             accountService.unfreezeAccount(employee.getEmployeeId(), accountNum);
             System.out.println("Account #" + accountNum + " has been unfrozen.");
+            activityLogService.recordActivity(accountNum, 0, employee.getEmployeeId(), "ACCOUNT_STATUS", "Account Unfrozen", "Employee unfroze account #" + accountNum, List.of("account-update", "employee-action"));
+
         } catch (InvalidTransactionException e) {
             System.out.println("An error occurred: " + e.getMessage());
         }
@@ -270,9 +286,134 @@ public class EmployeeMenu {
             transactionService.wireTransfer(employee.getEmployeeId(), fromAccountNum, toAccountNum, amount);
             System.out.println("Wired $" + amount + " from account #" + fromAccountNum
                     + " to account #" + toAccountNum + ".");
-            // TODO (after Mongo merge): pass `note` to the service so it's saved
+            activityLogService.recordActivity(fromAccountNum, 0, employee.getEmployeeId(), "WIRE_TRANSFER", "Wire transfer", note, List.of("wire-transfer", "employee-action"));
         } catch (InvalidTransactionException e) {
             System.out.println("Wire transfer failed: " + e.getMessage());
+        }
+    }
+    
+    private void accountNotesMenu(){
+        boolean running = true;
+
+        while(running){
+            System.out.println("\n====== Account Notes ======");
+            System.out.println("1. Create account note");
+            System.out.println("2. View account notes");
+            System.out.println("0. Back");
+
+            String choice = scanner.nextLine().trim();
+            switch(choice){
+                case "1":
+                    createAccountNote();
+                    break;
+                case "2":
+                    viewAccountNotes();
+                    break;
+                case "0":
+                    running = false;
+                    break;
+                default:
+                    System.out.println("Invalid choice.");
+            }
+        }
+    }
+
+    private void createAccountNote(){
+        Integer accountNum = readAccountNum("Enter the account number");
+        if(accountNum == null){return;}
+
+        System.out.println("Enter transaction ID (0 if not related to a transaction): ");
+        String transactionInput = scanner.nextLine().trim();
+
+        int transactionId;
+
+        try{
+            transactionId = Integer.parseInt(transactionInput);
+            if(transactionId < 0){
+                System.out.println("Transaction ID cannot be negative.");
+                return;
+            }
+        } catch (NumberFormatException e){
+            System.out.println("Invalid transaction ID.");
+            return;
+        }
+        System.out.println("Enter note title");
+        String title = scanner.nextLine().trim();
+
+        System.out.println("Enter note description: ");
+        String description = scanner.nextLine().trim();
+
+        System.out.println("Enter tags separated by commas:");
+        List<String> tags = Arrays.stream(scanner.nextLine().split(","))
+                            .map(String::trim).filter(tag -> !tag.isEmpty()).toList();
+
+        try{
+            AccountNote note = new AccountNote(accountNum, transactionId, employee.getEmployeeId(), "NOTE", title, description, tags);
+
+            accountNoteService.createNote(note);
+
+            System.out.println("Account note successfully created.");
+            System.out.println("Note ID: " + note.getID());
+            activityLogService.recordActivity(accountNum, transactionId, employee.getEmployeeId(), "NOTE_CREATION", "Note Creation", "Employee created a note for account #" + accountNum, tags);
+        } catch (IllegalArgumentException e){
+            System.out.println("Could not create account note: " + e.getMessage());
+        }
+    }
+
+    private void viewAccountNotes(){
+        Integer accountNum = readAccountNum("Enter the account number");
+        if (accountNum == null){return;}
+
+        try{
+            List<AccountNote> notes = accountNoteService.getNotesByAccount(accountNum);
+            if(notes.isEmpty()){
+                System.out.println("No notes found for account #" + accountNum);
+                return;
+            }
+            
+            System.out.println("\nNotes for account #" + accountNum);
+
+            for(AccountNote note : notes){
+                System.out.println("--------------------");
+                System.out.println("Note ID: " + note.getID());
+                System.out.println("Title: " + note.getTitle());
+                System.out.println("Type: " + note.getType());
+                System.out.println("Description: " + note.getDescription());
+                System.out.println("Employee ID: " + note.getEmployeeID());
+                System.out.println("Tags: " + note.getTags());
+                System.out.println("Created: " + note.getCreatedAt());
+            }
+        } catch (IllegalArgumentException e){
+            System.out.println("Could not retrieve notes: " + e.getMessage());
+        }
+    }
+
+    private void viewActivityLogs() {
+        Integer accountNum = readAccountNum("Enter the account number");
+        if(accountNum == null){return;}
+
+        try {
+            List<ActivityLog> logs = activityLogService.getActivitiesByAccount(accountNum);
+
+            if(logs.isEmpty()){
+                System.out.println("No activity logs found for account #" + accountNum);
+                return;
+            }
+            
+            System.out.println("\nActivity logs for account #" + accountNum);
+            
+            for(ActivityLog log : logs){
+                System.out.println("--------------------");
+                System.out.println("Log ID: " + log.getID());
+                System.out.println("Type: "+ log.getType());
+                System.out.println("Title: " + log.getTitle());
+                System.out.println("Description: " + log.getDescription());
+                System.out.println("Employee ID: " + log.getEmployeeID());
+                System.out.println("Tags: " + log.getTags());
+                System.out.println("Created: " + log.getCreatedAt());
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Could not retrieve activity logs: " + e.getMessage());
         }
     }
 }
