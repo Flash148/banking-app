@@ -127,4 +127,36 @@ public class TransactionService {
         }
         return transactionDAO.findByAccountNum(accountNum);
     }
+
+    public void wireTransfer(int employeeId, int fromAccountNum, int toAccountNum, BigDecimal amount) throws InvalidTransactionException {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidTransactionException("Invalid transfer amount. Amount must be greater than zero");
+        }
+
+        if (fromAccountNum == toAccountNum) {
+            throw new InvalidTransactionException("Cannot wire to the same account");
+        }
+
+        Account from = accountDAO.findById(fromAccountNum);
+        if (from == null) {
+            throw new InvalidTransactionException("Account not found for account number: " + fromAccountNum);
+        }
+
+        if (from.getStatus() != AccountStatus.ACTIVE) {
+            throw new TransactionOnClosedException("Account #" + fromAccountNum + " is " + from.getStatus() + " and cannot send a wire.");
+        }
+        
+        if (from.getBalance().compareTo(amount) < 0) {
+            throw new InsufficientFundsException("Insufficient funds in account #" + fromAccountNum);
+        }
+
+        Account to = accountDAO.findById(toAccountNum);
+        if (to == null || to.getStatus() != AccountStatus.ACTIVE) {
+            throw new InvalidTransactionException("Account #" + toAccountNum + " cannot receive a wire.");
+        }
+
+        transactionDAO.transfer(fromAccountNum, toAccountNum, amount, employeeId);
+
+        //Step 2 (after mongo merge): save the required note and an activity log
+    }
 }

@@ -100,6 +100,8 @@ public class TransactionServiceTest {
         verify(transactionDAO).create(any());
     }
 
+    
+    // ---- Transfer ----
 
     @Test
     void transfer_sameAccount_throwsInvalidTransactionException() {
