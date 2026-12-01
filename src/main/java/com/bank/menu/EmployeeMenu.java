@@ -72,7 +72,7 @@ public class EmployeeMenu {
                 freezeAccount();
                 break;
             case "5": 
-                System.out.println("Coming soon...");
+                unfreezeAccount();
                 break;
             case "7": 
                 System.out.println("Coming soon...");
@@ -170,6 +170,26 @@ public class EmployeeMenu {
         try {
             accountService.freezeAccount(employee.getEmployeeId(), accountNum);
             System.out.println("Account #" + accountNum + " has been frozen.");
+        } catch (InvalidTransactionException e) {
+            System.out.println("An error occurred: " + e.getMessage());
+        }
+    }
+
+    private void unfreezeAccount() {
+        Integer accountNum = readAccountNum("Enter the account number to unfreeze");
+        if (accountNum == null) {
+            return;
+        }
+        System.out.println("Are you sure you want to unfreeze account # " + accountNum + "? (yes/no)");
+        String confirm = scanner.nextLine().trim();
+        if (!confirm.equalsIgnoreCase("yes")) {
+            System.out.println("Unfreeze operation cancelled.");
+            return;
+        }
+
+        try {
+            accountService.unfreezeAccount(employee.getEmployeeId(), accountNum);
+            System.out.println("Account #" + accountNum + " has been unfrozen.");
         } catch (InvalidTransactionException e) {
             System.out.println("An error occurred: " + e.getMessage());
         }
