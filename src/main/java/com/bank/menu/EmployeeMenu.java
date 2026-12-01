@@ -7,16 +7,16 @@ import java.util.Scanner;
 import com.bank.exception.InvalidTransactionException;
 import com.bank.exception.ValidationException;
 import com.bank.model.Account;
+import com.bank.model.AccountNote;
+import com.bank.model.ActivityLog;
 import com.bank.model.Customer;
 import com.bank.model.Employee;
 import com.bank.model.Transaction;
+import com.bank.service.AccountNoteService;
 import com.bank.service.AccountService;
+import com.bank.service.ActivityLogService;
 import com.bank.service.CustomerService;
 import com.bank.service.TransactionService;
-import com.bank.service.AccountNoteService;
-import com.bank.service.ActivityLogService;
-import com.bank.model.AccountNote;
-import com.bank.model.ActivityLog;
 
 
 public class EmployeeMenu {
@@ -221,7 +221,7 @@ public class EmployeeMenu {
 
         System.out.println("Are you sure you want to freeze account # " + accountNum + "? (y/n)");
         String confirm = scanner.nextLine().trim();
-        if (!confirm.equalsIgnoreCase("y")) {
+        if (!(confirm.equalsIgnoreCase("y") || confirm.equalsIgnoreCase("yes"))) {
             System.out.println("Freeze operation cancelled.");
             return;
         }
@@ -243,7 +243,7 @@ public class EmployeeMenu {
         }
         System.out.println("Are you sure you want to unfreeze account # " + accountNum + "? (y/n)");
         String confirm = scanner.nextLine().trim();
-        if (!confirm.equalsIgnoreCase("y")) {
+        if (!(confirm.equalsIgnoreCase("y") || confirm.equalsIgnoreCase("yes"))) {
             System.out.println("Unfreeze operation cancelled.");
             return;
         }
@@ -277,7 +277,8 @@ public class EmployeeMenu {
         }
 
         System.out.print("Wire $" + amount + " from #" + fromAccountNum + " to #" + toAccountNum + "? (y/n): ");
-        if (!scanner.nextLine().trim().equalsIgnoreCase("y")) {
+        String wireConfirm = scanner.nextLine().trim();
+        if (!(wireConfirm.equalsIgnoreCase("y") || wireConfirm.equalsIgnoreCase("yes"))) {
             System.out.println("Wire transfer cancelled.");
             return;
         }
