@@ -348,7 +348,6 @@ JDBC practices used throughout:
 
 - **Deposits and withdrawals use two separate database calls** (update the balance, then record the transaction) rather than one JDBC transaction. Transfers and wire transfers are fully atomic.
 - **Passwords are visible while typing.** `System.console().readPassword()` does not work in IDE terminals.
-- **Customers cannot update their profile yet** (US-03). *(Update if implemented.)*
 - **Seed employee passwords are stored in source code** (development only).
 
 ---
