@@ -1,8 +1,5 @@
 package com.bank.menu;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.io.StringReader;
@@ -10,10 +7,20 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Scanner;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import org.mockito.Mock;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.bank.exception.InvalidTransactionException;
@@ -22,6 +29,7 @@ import com.bank.model.AccountType;
 import com.bank.model.Customer;
 import com.bank.model.TransactionType;
 import com.bank.service.AccountService;
+import com.bank.service.CustomerService;
 import com.bank.service.TransactionService;
 
 @ExtendWith(MockitoExtension.class)
@@ -32,6 +40,9 @@ class CustomerMenuTest {
 
     @Mock
     private AccountService accountService;
+
+    @Mock
+    private CustomerService customerService;
 
     @Mock
     private TransactionService transactionService;
@@ -59,7 +70,8 @@ class CustomerMenuTest {
                 scanner,
                 customer,
                 accountService,
-                transactionService
+                transactionService,
+                customerService
             );
 
             customerMenu.start();
