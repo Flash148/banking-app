@@ -1,7 +1,6 @@
 package com.bank.menu;
 import java.util.Scanner;
 
-import com.bank.exception.InvalidTransactionException;
 import com.bank.exception.ValidationException;
 import com.bank.model.Customer;
 import com.bank.model.Employee;
@@ -25,7 +24,7 @@ public class MainMenu {
         this.employeeService = employeeService;
     }
 
-    public void display() throws ValidationException, InvalidTransactionException {
+    public void display() {
         boolean running = true;
 
         while (running) {
@@ -112,7 +111,7 @@ public class MainMenu {
         customerMenu.start();
     }
 
-    private void employeeLogin() throws ValidationException, InvalidTransactionException {
+    private void employeeLogin()  {
         System.out.println();
         System.out.println("--- Employee Login ---");
         System.out.print("Enter username: ");

@@ -40,7 +40,7 @@ public class EmployeeMenu {
         return null;
     }
 
-    public void displayMenu() throws ValidationException, InvalidTransactionException {
+    public void displayMenu()  {
         boolean loggedIn = true;
 
     while (loggedIn) {
@@ -94,7 +94,7 @@ public class EmployeeMenu {
         }
     }
 
-    private void lookUpCustomer() throws ValidationException {
+    private void lookUpCustomer()  {
         System.out.print("Search by a customer's name (or press Enter to cancel): ");
         String name = scanner.nextLine().trim();
         if (name.isEmpty()) {
@@ -120,7 +120,7 @@ public class EmployeeMenu {
         }
     }
 
-    private void viewCustomerAccounts() throws ValidationException {
+    private void viewCustomerAccounts()  {
         System.out.print("Enter the customer's username to view their accounts (or press Enter to cancel): ");
         String name = scanner.nextLine().trim();
 
@@ -154,7 +154,7 @@ public class EmployeeMenu {
         }
     }
 
-    private void freezeAccount() throws InvalidTransactionException {
+    private void freezeAccount()  {
         Integer accountNum = readAccountNum("Enter the account number to freeze");
         if (accountNum == null) {
             return;
