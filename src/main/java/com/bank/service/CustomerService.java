@@ -1,4 +1,6 @@
 package com.bank.service;
+import java.util.List;
+
 import org.mindrot.jbcrypt.BCrypt;
 
 import com.bank.dao.CustomerDAO;
@@ -64,6 +66,20 @@ public class CustomerService {
         }
         
         return customer;
+    }
+
+    public List<Customer> searchByName(String name) throws ValidationException {
+        if (name == null || name.isBlank()) {
+            throw new ValidationException("Name cannot be blank. Please enter a name to search for");
+        }
+        return customerDAO.searchByName(name.trim());
+    }
+
+    public Customer findByUsername(String username) throws ValidationException {
+        if (username == null || username.isBlank()) {
+            throw new ValidationException("Please enter a username.");
+        }
+        return customerDAO.findByUsername(username);
     }
     
 }

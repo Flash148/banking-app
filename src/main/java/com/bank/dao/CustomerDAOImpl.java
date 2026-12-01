@@ -1,6 +1,7 @@
 package com.bank.dao;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.bank.model.Customer;
@@ -82,6 +83,23 @@ public class CustomerDAOImpl implements CustomerDAO {
 
     @Override
     public List<Customer> searchByName(String name) {
-        return null;
+        List<Customer> customers = new ArrayList<>();
+        String query = "SELECT * FROM customers WHERE first_name ILIKE ? OR last_name ILIKE ?  OR username ILIKE ? ORDER BY last_name, first_name";
+        try (java.sql.Connection conn = com.bank.util.ConnectionUtil.getConnection();
+               PreparedStatement ps = conn.prepareStatement(query)) {
+                
+                String pattern = "%" + name + "%";
+                ps.setString(1, pattern);
+                ps.setString(2, pattern);
+                ps.setString(3, pattern);
+
+                ResultSet rs = ps.executeQuery();
+                while (rs.next()) {
+                    customers.add(findById(rs.getInt("customer_id")));
+                }
+                return customers;
+            } catch (java.sql.SQLException e) {
+                throw new RuntimeException("Error searching for customers by name", e);
+            }
     }
 }
