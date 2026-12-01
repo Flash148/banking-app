@@ -1,17 +1,20 @@
 package com.bank.service;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-
 import java.time.LocalDateTime;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.BeforeEach;
 import org.mindrot.jbcrypt.BCrypt;
+import static org.mockito.ArgumentMatchers.any;
 import org.mockito.Mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.bank.dao.CustomerDAO;
@@ -95,6 +98,25 @@ public class CustomerServiceTest {
         when(customerDAO.findByUsername("mike1")).thenReturn(customer);
         Customer result = service.login("mike1", "correctpassword");
         assertEquals("mike1", result.getUsername());
+    }
+
+    // ----- Update Profile ------
+    @Test 
+    void updateProfile_blankFirstName_throwsAndDoesNotSave() {
+        Customer customer = new Customer(1, "Mike", "R", "hash", "mike1", LocalDateTime.now());
+        assertThrows(ValidationException.class, () -> service.updateProfile(customer, " " , "Reed"));
+        verify(customerDAO, never()).update(any());
+        assertEquals("Mike", customer.getFirstName());
+    }
+
+    @Test
+    void updateProfile_valid_updateNamesAndSaves() throws Exception {
+        Customer customer = new Customer(1, "Mike", "R", "hash", "mike1", LocalDateTime.now());
+        Customer result = service.updateProfile(customer, "Michael", "Willis");
+        assertEquals("Michael", result.getFirstName());
+        assertEquals("Willis", result.getLastName());
+        verify(customerDAO).update(result);
+        
     }
     
 }

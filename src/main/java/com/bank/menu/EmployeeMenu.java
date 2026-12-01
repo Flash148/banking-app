@@ -1,6 +1,4 @@
 package com.bank.menu;
-import com.bank.exception.InvalidTransactionException;
-
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Scanner;
@@ -209,9 +207,9 @@ public class EmployeeMenu {
             return;
         }
 
-        System.out.println("Are you sure you want to freeze account # " + accountNum + "? (yes/no)");
+        System.out.println("Are you sure you want to freeze account # " + accountNum + "? (y/n)");
         String confirm = scanner.nextLine().trim();
-        if (!confirm.equalsIgnoreCase("yes")) {
+        if (!confirm.equalsIgnoreCase("y")) {
             System.out.println("Freeze operation cancelled.");
             return;
         }
@@ -229,9 +227,9 @@ public class EmployeeMenu {
         if (accountNum == null) {
             return;
         }
-        System.out.println("Are you sure you want to unfreeze account # " + accountNum + "? (yes/no)");
+        System.out.println("Are you sure you want to unfreeze account # " + accountNum + "? (y/n)");
         String confirm = scanner.nextLine().trim();
-        if (!confirm.equalsIgnoreCase("yes")) {
+        if (!confirm.equalsIgnoreCase("y")) {
             System.out.println("Unfreeze operation cancelled.");
             return;
         }

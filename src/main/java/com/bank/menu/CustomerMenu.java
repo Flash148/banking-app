@@ -201,9 +201,9 @@ public class CustomerMenu {
             return;
         }
 
-        System.out.println("Are you sure you want to close account #" + accountNum + "? (yes/no)");
+        System.out.println("Are you sure you want to close account #" + accountNum + "? (y/n)");
         String confirmation = scanner.nextLine();
-        if (!confirmation.equalsIgnoreCase("yes")) {
+        if (!confirmation.equalsIgnoreCase("y")) {
             System.out.println("Account closure cancelled."); return;
         }
 
