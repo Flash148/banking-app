@@ -30,24 +30,14 @@ public class CustomerService {
             throw new ValidationException("Password cannot be blank");
         }
 
-
-        // 2. Check if username already exists
         if (customerDAO.findByUsername(username) != null) {
             throw new IsDuplicateException("Username already exists");
         }
 
-
-
-        //3 hash the password
         String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
 
-
-
-        // 4. Create new customer and save it using customerDAO
         Customer customer = new Customer(firstName, lastName, hashedPassword, username);
 
-
-        //5 return the saved customer
         return customerDAO.create(customer);
     }
 
@@ -74,6 +64,8 @@ public class CustomerService {
         }
         return customerDAO.searchByName(name.trim());
     }
+    
+
 
     public Customer findByUsername(String username) throws ValidationException {
         if (username == null || username.isBlank()) {
@@ -81,5 +73,21 @@ public class CustomerService {
         }
         return customerDAO.findByUsername(username);
     }
+
+
+    public Customer updateProfile(Customer customer, String firstName, String lastName) throws ValidationException {
+        if (firstName == null || firstName.isBlank()) {
+            throw new ValidationException("First name cannot be blank");
+        }
+
+        if (lastName == null || lastName.isBlank()) {
+            throw new ValidationException("Last name cannot be blank");
+        }
+        
+        customer.setFirstName(firstName);
+        customer.setLastName(lastName);
+        customerDAO.update(customer);
+        return customer;
+    } 
     
 }

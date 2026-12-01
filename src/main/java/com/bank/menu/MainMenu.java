@@ -107,7 +107,7 @@ public class MainMenu {
         }
 
         System.out.println("Login successful. Welcome back, " + customer.getFirstName() + ".");
-        CustomerMenu customerMenu = new CustomerMenu(scanner, customer, accountService, transactionService);
+        CustomerMenu customerMenu = new CustomerMenu(scanner, customer, accountService, transactionService, customerService);
         customerMenu.start();
     }
 

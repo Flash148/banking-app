@@ -77,6 +77,17 @@ public class CustomerDAOImpl implements CustomerDAO {
 
     @Override
     public void update(Customer customer) {
+        String query = "UPDATE customers SET first_name = ?, last_name = ? WHERE customer_id = ?"; 
+
+        try (java.sql.Connection conn = com.bank.util.ConnectionUtil.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(query)) {
+                    stmt.setString(1, customer.getFirstName());
+                    stmt.setString(2, customer.getLastName());
+                    stmt.setInt(3, customer.getCustomerId());
+                    stmt.executeUpdate();
+                } catch (java.sql.SQLException e) {
+                    throw new RuntimeException("Error updating customer " + customer.getCustomerId(), e);
+                }
         
     }
 

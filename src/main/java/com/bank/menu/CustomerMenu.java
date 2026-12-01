@@ -5,12 +5,14 @@ import java.util.List;
 import java.util.Scanner;
 
 import com.bank.exception.InvalidTransactionException;
+import com.bank.exception.ValidationException;
 import com.bank.model.Account;
 import com.bank.model.AccountType;
 import com.bank.model.Customer;
 import com.bank.model.Transaction;
 import com.bank.model.TransactionType;
 import com.bank.service.AccountService;
+import com.bank.service.CustomerService;
 import com.bank.service.TransactionService;
 
 public class CustomerMenu {
@@ -18,15 +20,16 @@ public class CustomerMenu {
     private final Customer customer;
     private final AccountService accountService;
     private final TransactionService transactionService;
+    private final CustomerService customerService;
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("MMM d, yyyy, h:mm a");
 
-    public CustomerMenu(Scanner scanner, Customer customer, AccountService accountService, TransactionService transactionService) {
+    public CustomerMenu(Scanner scanner, Customer customer, AccountService accountService, TransactionService transactionService, CustomerService customerService) {
         this.scanner = scanner;
         this.customer = customer;
         this.accountService = accountService;
         this.transactionService = transactionService;
-
+        this.customerService = customerService;
     }
 
     private Integer readAccountNum(String prompt) {
@@ -69,6 +72,7 @@ public class CustomerMenu {
             System.out.println("5. Close account");
             System.out.println("6. Transfer funds");
             System.out.println("7. View transaction history");
+            System.out.println("8. Update profile");
             System.out.println("0. Logout");
             System.out.print("Select an option: ");
 
@@ -98,6 +102,9 @@ public class CustomerMenu {
                     break;
                 case "7":
                     viewTransactionHistory();
+                    break;
+                case "8":
+                    updateProfile();
                     break;
                 default:
                     System.out.println("Invalid option. Please try again.");
@@ -279,4 +286,30 @@ public class CustomerMenu {
         }
     }
 
+    private void updateProfile() {
+        System.out.print("First name [" + customer.getFirstName() + "] (press Enter to keep current): ");
+        String firstName = scanner.nextLine().trim();
+        if (firstName.isEmpty()) {
+            firstName = customer.getFirstName();
+        }
+        System.out.print("Last name [" + customer.getLastName() + "] (press Enter to keep current): ");
+
+        String lastName = scanner.nextLine().trim();
+        if (lastName.isEmpty()) {
+            lastName = customer.getLastName();
+        }
+
+        try {
+            if (firstName.equals(customer.getFirstName()) && lastName.equals(customer.getLastName())) {
+                System.out.println("No changes detected.");
+                return;
+            }
+            customerService.updateProfile(customer,firstName, lastName);
+            System.out.println("Profile updated successfully.");
+        } catch (ValidationException e) {
+            System.out.println("Failed to update profile: " + e.getMessage());
+        }
+    }
 }
+
+
