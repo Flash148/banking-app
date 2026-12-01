@@ -8,18 +8,21 @@ import com.bank.model.Customer;
 import com.bank.model.Employee;
 import com.bank.service.AccountService;
 import com.bank.service.CustomerService;
+import com.bank.service.TransactionService;
 
 public class EmployeeMenu {
     private final Scanner scanner;
     private final Employee employee;
     private final CustomerService customerService;
     private final AccountService accountService;
+    private final TransactionService transactionService;
 
-    public EmployeeMenu(Scanner scanner, Employee employee, CustomerService customerService, AccountService accountService) {
+    public EmployeeMenu(Scanner scanner, Employee employee, CustomerService customerService, AccountService accountService, TransactionService transactionService) {
         this.scanner = scanner;
         this.employee = employee;
         this.customerService = customerService;
         this.accountService = accountService;
+        this.transactionService = transactionService;
     }
 
     public void displayMenu() throws ValidationException {

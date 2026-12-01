@@ -128,7 +128,7 @@ public class MainMenu {
         }
 
         System.out.println("Welcome, " + employee.getFirstName() + ".");
-        EmployeeMenu employeeMenu = new EmployeeMenu(scanner, employee, customerService, accountService);
+        EmployeeMenu employeeMenu = new EmployeeMenu(scanner, employee, customerService, accountService, transactionService);
         employeeMenu.displayMenu();
     }
     
