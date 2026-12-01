@@ -6,7 +6,6 @@
     "title": "Wire Transfer Deposit",
     "description": "Employee processed a $3,000 wire transfer after verifying the customer's account and identification.",
     "tags": [
-        "wire-transfer",
         "customer-request"
     ],
     "created_at":{

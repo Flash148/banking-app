@@ -22,6 +22,12 @@ public class CustomerMenu {
     private final TransactionService transactionService;
     private final CustomerService customerService;
 
+    private void header(String title) {
+        System.out.println();
+        System.out.println("====== " + title + " ======");
+        System.out.println();
+    }
+
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("MMM d, yyyy, h:mm a");
 
     public CustomerMenu(Scanner scanner, Customer customer, AccountService accountService, TransactionService transactionService, CustomerService customerService) {
@@ -145,6 +151,7 @@ public class CustomerMenu {
     }
 
     private void viewAccounts() {
+        header("View Accounts");
         List<Account> accounts = accountService.getAccountsForCustomer(customer.getCustomerId());
         if (accounts.isEmpty()) {
             System.out.println("You do not have any accounts.");
@@ -158,6 +165,7 @@ public class CustomerMenu {
     }
 
     private void deposit() {
+        header("Deposit");
         Integer accountNum = readAccountNum("Enter the account number to deposit into");
         if (accountNum == null) {
             return;
@@ -177,6 +185,7 @@ public class CustomerMenu {
     }
 
     private void withdraw() {
+        header("Withdraw");
         Integer accountNum = readAccountNum("Enter the account number to withdraw from");
         if (accountNum == null) {
             return;
@@ -196,6 +205,7 @@ public class CustomerMenu {
     }
 
     private void closeAccount() {
+        header("Close Account");
         Integer accountNum = readAccountNum("Enter the account number to close");
         if (accountNum == null) {
             return;
@@ -216,6 +226,7 @@ public class CustomerMenu {
     }
 
     private void transferFunds() {
+        header("Transfer Funds");
         Integer fromAccountNum = readAccountNum("Enter the account number to transfer from");
         if (fromAccountNum == null) {
             return;
@@ -240,6 +251,7 @@ public class CustomerMenu {
     }
 
     private void viewTransactionHistory() {
+        header("View Transaction History");
         Integer accountNum = readAccountNum("Enter the account number to view transaction history for");
         if (accountNum == null) {
             return;
@@ -287,6 +299,7 @@ public class CustomerMenu {
     }
 
     private void updateProfile() {
+        header("Update Profile");
         System.out.print("First name [" + customer.getFirstName() + "] (press Enter to keep current): ");
         String firstName = scanner.nextLine().trim();
         if (firstName.isEmpty()) {

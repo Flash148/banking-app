@@ -1,5 +1,6 @@
 package com.bank.menu;
 import java.math.BigDecimal;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
@@ -28,6 +29,8 @@ public class EmployeeMenu {
     private final AccountNoteService accountNoteService;
     private final ActivityLogService activityLogService;
 
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("MMM d, yyyy, h:mm a");
+
     public EmployeeMenu(Scanner scanner, Employee employee, CustomerService customerService, AccountService accountService, TransactionService transactionService, AccountNoteService accountNoteService, ActivityLogService activityLogService) {
         this.scanner = scanner;
         this.employee = employee;
@@ -36,6 +39,12 @@ public class EmployeeMenu {
         this.transactionService = transactionService;
         this.accountNoteService = accountNoteService;
         this.activityLogService = activityLogService;
+    }
+
+    private void header(String title) {
+        System.out.println();
+        System.out.println("====== " + title + " ======");
+        System.out.println();
     }
 
     private Integer readAccountNum(String prompt) {
@@ -53,7 +62,7 @@ public class EmployeeMenu {
     }
 
      private BigDecimal readAmount() {
-        System.out.println("Amount (or press Enter to go back): $");
+        System.out.print("Amount (or press Enter to go back): $");
         String input = scanner.nextLine().trim();
         try {
             if (input.isEmpty()) {
@@ -125,6 +134,7 @@ public class EmployeeMenu {
     }
 
     private void lookUpCustomer()  {
+        header("Look Up Customer");
         System.out.print("Search by a customer's name (or press Enter to cancel): ");
         String name = scanner.nextLine().trim();
         if (name.isEmpty()) {
@@ -151,6 +161,7 @@ public class EmployeeMenu {
     }
 
     private void viewCustomerAccounts()  {
+        header("View Customer Accounts");
         System.out.print("Enter the customer's username to view their accounts (or press Enter to cancel): ");
         String name = scanner.nextLine().trim();
 
@@ -187,6 +198,7 @@ public class EmployeeMenu {
 
 
     private void viewAccountHistory() {
+        header("View Account History");
         Integer accountNum = readAccountNum("Enter the account number to view history");
         if (accountNum == null) {
             return;
@@ -203,17 +215,25 @@ public class EmployeeMenu {
             System.out.println("No transaction history found for account #" + accountNum);
             return;
         }
-
+        System.out.println();
         System.out.println("Transaction history for account #" + accountNum + ":");
         for (Transaction transaction : history) {
-            System.out.println(" ID " + transaction.getTransactionId() + " - " + transaction.getTransactionType() + " - $" + transaction.getAmount() + " - balance $" + transaction.getResultingBalance()
-            + " - " + transaction.getCreatedAt().withNano(0) + (transaction.getInitiatedByEmployeeId() != null ? " - by employee #" + transaction.getInitiatedByEmployeeId() : ""));
+            String by = (transaction.getInitiatedByEmployeeId() != null)
+            ? "Employee #" + transaction.getInitiatedByEmployeeId()
+            : "Customer";
+    System.out.printf("%-22s %-14s %12s %14s  %s%n",
+            transaction.getCreatedAt().format(DATE_FORMATTER),
+            transaction.getTransactionType(),
+            "$" + transaction.getAmount(),
+            "$" + transaction.getResultingBalance(),
+            by);
         }
     }
 
 
 
     private void freezeAccount()  {
+        header("Freeze Account");
         Integer accountNum = readAccountNum("Enter the account number to freeze");
         if (accountNum == null) {
             return;
@@ -237,6 +257,7 @@ public class EmployeeMenu {
     }
 
     private void unfreezeAccount() {
+        header("Unfreeze Account");
         Integer accountNum = readAccountNum("Enter the account number to unfreeze");
         if (accountNum == null) {
             return;
@@ -259,6 +280,7 @@ public class EmployeeMenu {
     }
 
     private void wireTransfer() {
+        header("Wire Transfer");
         Integer fromAccountNum = readAccountNum("Wire FROM account");
         if (fromAccountNum == null) return;
 
