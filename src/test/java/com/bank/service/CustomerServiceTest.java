@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.BeforeEach;
 import org.mindrot.jbcrypt.BCrypt;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -67,7 +68,7 @@ public class CustomerServiceTest {
 
     // ------- Login ------
     @Test
-    void login_unknownUIsername_throwsInvalidCredentialException() {
+    void login_unknownUsername_throwsInvalidCredentialException() {
         when(customerDAO.findByUsername("unknown")).thenReturn(null);
 
         assertThrows(InvalidCredentialException.class, () -> {
