@@ -2,6 +2,7 @@ package com.bank.menu;
 import java.util.List;
 import java.util.Scanner;
 
+import com.bank.exception.InvalidTransactionException;
 import com.bank.exception.ValidationException;
 import com.bank.model.Account;
 import com.bank.model.Customer;
@@ -25,7 +26,21 @@ public class EmployeeMenu {
         this.transactionService = transactionService;
     }
 
-    public void displayMenu() throws ValidationException {
+    private Integer readAccountNum(String prompt) {
+        System.out.print(prompt + " (or press Enter to go back): ");
+        String input = scanner.nextLine().trim();
+        try {
+            if (input.isEmpty()) {
+                return null;
+            }
+            return Integer.parseInt(input);
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter a valid account number.");
+        }
+        return null;
+    }
+
+    public void displayMenu() throws ValidationException, InvalidTransactionException {
         boolean loggedIn = true;
 
     while (loggedIn) {
@@ -54,7 +69,7 @@ public class EmployeeMenu {
                 System.out.println("Coming soon...");
                 break;
             case "4": 
-                System.out.println("Coming soon...");
+                freezeAccount();
                 break;
             case "5": 
                 System.out.println("Coming soon...");
@@ -136,6 +151,27 @@ public class EmployeeMenu {
         System.out.println("Accounts for customer \"" + name + "\":");
         for (Account account : accounts) {
             System.out.println(" ID " + account.getAccountNum() + " - " + account.getAccountType() + " - $" + account.getBalance() + " - " + account.getStatus());
+        }
+    }
+
+    private void freezeAccount() throws InvalidTransactionException {
+        Integer accountNum = readAccountNum("Enter the account number to freeze");
+        if (accountNum == null) {
+            return;
+        }
+
+        System.out.println("Are you sure you want to freeze account # " + accountNum + "? (yes/no)");
+        String confirm = scanner.nextLine().trim();
+        if (!confirm.equalsIgnoreCase("yes")) {
+            System.out.println("Freeze operation cancelled.");
+            return;
+        }
+
+        try {
+            accountService.freezeAccount(0, accountNum);;
+            System.out.println("Account #" + accountNum + " has been frozen.");
+        } catch (InvalidTransactionException e) {
+            System.out.println("An error occurred: " + e.getMessage());
         }
     }
 }
