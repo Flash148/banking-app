@@ -123,4 +123,14 @@ public class TransactionServiceTest {
 
         verify(transactionDAO).transfer(1, 2, new BigDecimal("50.00"), null);
     }
+
+    @Test
+    void transfer_validRecordsEmployeeId() throws Exception {
+        when(accountDAO.findById(1)).thenReturn(account(1, CUSTOMER_ID, AccountStatus.ACTIVE, "100.00"));
+        when(accountDAO.findById(2)).thenReturn(account(2, CUSTOMER_ID, AccountStatus.ACTIVE, "50.00"));
+
+        service.wireTransfer(7, 1, 2, new BigDecimal("200.00"));
+        verify(transactionDAO).transfer(1, 2, new BigDecimal("200.00"), 7);
+
+    }
 }

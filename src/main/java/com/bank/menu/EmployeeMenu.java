@@ -1,5 +1,7 @@
 package com.bank.menu;
 import com.bank.exception.InvalidTransactionException;
+
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Scanner;
 
@@ -12,6 +14,7 @@ import com.bank.model.Transaction;
 import com.bank.service.AccountService;
 import com.bank.service.CustomerService;
 import com.bank.service.TransactionService;
+
 
 public class EmployeeMenu {
     private final Scanner scanner;
@@ -38,6 +41,20 @@ public class EmployeeMenu {
             return Integer.parseInt(input);
         } catch (NumberFormatException e) {
             System.out.println("Please enter a valid account number.");
+        }
+        return null;
+    }
+
+     private BigDecimal readAmount() {
+        System.out.println("Amount (or press Enter to go back): $");
+        String input = scanner.nextLine().trim();
+        try {
+            if (input.isEmpty()) {
+                return null;
+            }
+            return new BigDecimal(input);
+        } catch (NumberFormatException e) {
+            System.out.println("please enter a valid amount, like 50 or 25.50");
         }
         return null;
     }
@@ -78,7 +95,7 @@ public class EmployeeMenu {
                 unfreezeAccount();
                 break;
             case "6": 
-                System.out.println("Coming soon...");
+                wireTransfer();
                 break;
             case "7":
                 System.out.println("Coming soon...");
@@ -224,6 +241,40 @@ public class EmployeeMenu {
             System.out.println("Account #" + accountNum + " has been unfrozen.");
         } catch (InvalidTransactionException e) {
             System.out.println("An error occurred: " + e.getMessage());
+        }
+    }
+
+    private void wireTransfer() {
+        Integer fromAccountNum = readAccountNum("Wire FROM account");
+        if (fromAccountNum == null) return;
+
+        Integer toAccountNum = readAccountNum("Wire TO account");
+        if (toAccountNum == null) return;
+
+        BigDecimal amount = readAmount();
+        if (amount == null) return;
+
+        // US-23: a note is required, so collect it BEFORE any money moves
+        System.out.print("Reason for this wire (required): ");
+        String note = scanner.nextLine().trim();
+        if (note.isEmpty()) {
+            System.out.println("A note is required for wire transfers. Cancelled.");
+            return;
+        }
+
+        System.out.print("Wire $" + amount + " from #" + fromAccountNum + " to #" + toAccountNum + "? (y/n): ");
+        if (!scanner.nextLine().trim().equalsIgnoreCase("y")) {
+            System.out.println("Wire transfer cancelled.");
+            return;
+        }
+
+        try {
+            transactionService.wireTransfer(employee.getEmployeeId(), fromAccountNum, toAccountNum, amount);
+            System.out.println("Wired $" + amount + " from account #" + fromAccountNum
+                    + " to account #" + toAccountNum + ".");
+            // TODO (after Mongo merge): pass `note` to the service so it's saved
+        } catch (InvalidTransactionException e) {
+            System.out.println("Wire transfer failed: " + e.getMessage());
         }
     }
 }
