@@ -29,9 +29,9 @@ public class EmployeeService {
         return employee;
     }
 
-    public Employee createEmployee(String username, String password) throws ValidationException {
-        if (username == null || username.isEmpty() || password == null || password.isEmpty()) {
-            throw new ValidationException("Username and password are required.");
+    public Employee createEmployee(String username, String firstName, String lastName, String password) throws ValidationException {
+        if (username == null || username.isEmpty() || password == null || password.isEmpty() || firstName == null || firstName.isEmpty() || lastName == null || lastName.isEmpty()) {
+            throw new ValidationException("Username, password, first name, and last name are required.");
         }
         if (employeeDAO.findByUsername(username) != null) {
             throw new IsDuplicateException("Username already exists.");
@@ -42,7 +42,6 @@ public class EmployeeService {
         employee.setFirstName(firstName);
         employee.setLastName(lastName);
         employee.setPasswordHash(BCrypt.hashpw(password, BCrypt.gensalt()));
-        employeeDAO.save(employee);
-        return employee;
+        return employeeDAO.create(employee);
     }
 }
