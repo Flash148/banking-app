@@ -15,5 +15,7 @@ public interface TransactionDAO {
     List<Transaction> findByAccountNumAndType(int accountNum, TransactionType type);
 
     void transfer(int fromAccountNum, int toAccountNum, BigDecimal amount, Integer initiatedByEmployeeId);
+
+    void updateBalanceAndRecord(Transaction transaction);
     
 }

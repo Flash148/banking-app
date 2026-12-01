@@ -141,6 +141,37 @@ public class TransactionDAOImpl implements TransactionDAO {
         }
     } 
 
+
+    @Override
+    public void updateBalanceAndRecord(Transaction transaction) {
+    String updateSql = "UPDATE accounts SET balance = ? WHERE account_num = ?";
+
+    try (java.sql.Connection conn = ConnectionUtil.getConnection()) {
+        conn.setAutoCommit(false);  
+        try {
+            // Step 1: set the new balance
+            try (java.sql.PreparedStatement stmt = conn.prepareStatement(updateSql)) {
+                stmt.setBigDecimal(1, transaction.getResultingBalance());
+                stmt.setInt(2, transaction.getAccountNum());
+                stmt.executeUpdate();
+            }
+
+            insertTransaction(conn, transaction.getAccountNum(), transaction.getTransactionType(),
+                    transaction.getAmount(), transaction.getResultingBalance(),
+                    transaction.getInitiatedByEmployeeId());
+
+            conn.commit();   
+
+        } catch (java.sql.SQLException e) {
+            conn.rollback();
+            throw new RuntimeException("Error recording transaction. No changes were made.", e);
+        }
+
+    } catch (java.sql.SQLException e) {
+        throw new RuntimeException("Could not connect to the database.", e);
+    }
+}
+
     private void insertTransaction(java.sql.Connection conn, int accountNum, TransactionType type, BigDecimal amount, BigDecimal balance, Integer initiatedByEmployeeId) throws SQLException {
         String sql = "INSERT INTO transactions (account_num, transaction_type, amount, resulting_balance, initiated_by_employee_id) VALUES (?, ?, ?, ?, ?)";
         try (java.sql.PreparedStatement stmt = conn.prepareStatement(sql)) {

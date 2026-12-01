@@ -23,7 +23,7 @@ public class TransactionService {
     }
 
 
-
+    // Deposit funds into an account
     public Account deposit(int customerId, int accountNum, BigDecimal amount) throws InvalidTransactionException {
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidTransactionException("Invalid deposit amount. Amount must be greater than zero");
@@ -37,18 +37,16 @@ public class TransactionService {
         }
 
         BigDecimal newBalance = account.getBalance().add(amount);
-        accountDAO.changeBalance(accountNum, newBalance);
         
-        transactionDAO.create(new Transaction(
-            0, TransactionType.DEPOSIT, amount, null, null, accountNum, newBalance)
-        );
+        transactionDAO.updateBalanceAndRecord(
+            new Transaction(0, TransactionType.DEPOSIT, amount, null, null, accountNum, newBalance));
         
         account.setBalance(newBalance);
         return account;
     }
 
 
-
+    // Withdraw funds from an account
     public Account withdraw(int customerId, int accountNum, BigDecimal amount) throws InvalidTransactionException {
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidTransactionException("Invalid withdrawal amount. Amount must be greater than zero");
@@ -66,17 +64,16 @@ public class TransactionService {
         if (newBalance.compareTo(BigDecimal.ZERO) < 0) {
             throw new InsufficientFundsException("Insufficient funds for withdrawal. Your balance is " + account.getBalance());
         }
-        accountDAO.changeBalance(accountNum, newBalance);
-
-        transactionDAO.create(new Transaction(
-            0, TransactionType.WITHDRAWAL, amount, null, null, accountNum, newBalance)
-        );
+        
+        transactionDAO.updateBalanceAndRecord(
+            new Transaction(0, TransactionType.WITHDRAWAL, amount, null, null, accountNum, newBalance));
+        
         account.setBalance(newBalance);
         return account;
     }
 
     
-
+    // Transfer funds between accounts
     public void transfer(int customerId, int fromAccountNum, int toAccountNum, BigDecimal amount) throws InvalidTransactionException {
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidTransactionException("Invalid transfer amount. Amount must be greater than zero");
@@ -105,6 +102,8 @@ public class TransactionService {
         transactionDAO.transfer(fromAccountNum, toAccountNum, amount, null);
     }
 
+
+    // Get transaction history for a specific account
     public List<Transaction> getHistory(int customerId, int accountNum) throws InvalidTransactionException {
         Account account = accountDAO.findById(accountNum);
         if (account == null || account.getCustomerId() != customerId) {
@@ -128,6 +127,8 @@ public class TransactionService {
         return transactionDAO.findByAccountNum(accountNum);
     }
 
+
+    // Wire transfer initiated by an employee
     public void wireTransfer(int employeeId, int fromAccountNum, int toAccountNum, BigDecimal amount) throws InvalidTransactionException {
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidTransactionException("Invalid transfer amount. Amount must be greater than zero");

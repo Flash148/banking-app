@@ -1,24 +1,25 @@
 package com.bank.service;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.*;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import org.mockito.Mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.bank.dao.AccountDAO;
 import com.bank.dao.TransactionDAO;
 import com.bank.exception.InsufficientFundsException;
 import com.bank.exception.InvalidTransactionException;
-import com.bank.exception.TransactionOnClosedException;
 import com.bank.model.Account;
 import com.bank.model.AccountStatus;
 import com.bank.model.AccountType;
@@ -96,8 +97,7 @@ public class TransactionServiceTest {
         Account result = service.deposit(CUSTOMER_ID, 1, new BigDecimal("50.00"));
 
         assertEquals(new BigDecimal("100.00"), result.getBalance());
-        verify(accountDAO).changeBalance(1, new BigDecimal("100.00"));
-        verify(transactionDAO).create(any());
+        verify(transactionDAO).updateBalanceAndRecord(any());
     }
 
     
