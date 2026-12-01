@@ -36,5 +36,33 @@ public class AccountService {
         }
         accountDAO.changeStatus(accountNum, AccountStatus.CLOSED);
     }
+
+    public void freezeAccount(int customerId, int accountNum) throws InvalidTransactionException {
+        Account account = accountDAO.findById(accountNum);
+
+        if (account == null) {
+            throw new InvalidTransactionException("Invalid account or unauthorized access.");
+        }
+
+        if (account.getStatus() != AccountStatus.ACTIVE) {
+            throw new InvalidTransactionException("Account is not active and cannot be frozen. Account # " + accountNum + " is currently " + account.getStatus());
+        }
+
+        accountDAO.changeStatus(accountNum, AccountStatus.FROZEN);
+    }
+
+    public void unfreezeAccount(int customerId, int accountNum) throws InvalidTransactionException {
+        Account account = accountDAO.findById(accountNum);
+
+        if (account == null) {
+            throw new InvalidTransactionException("This account does not exist or unauthorized access.");
+        }
+
+        if (account.getStatus() != AccountStatus.FROZEN) {
+            throw new InvalidTransactionException("Account is not frozen and cannot be unfrozen. Account # " + accountNum + " is currently " + account.getStatus());
+        }
+
+        accountDAO.changeStatus(accountNum, AccountStatus.ACTIVE);
+    }
     
 }
