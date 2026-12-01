@@ -2,9 +2,14 @@ package com.bank.menu;
 import java.util.Scanner;
 
 import com.bank.exception.ValidationException;
+import com.bank.model.Account;
+import com.bank.model.AccountNote;
 import com.bank.model.Customer;
 import com.bank.model.Employee;
 import com.bank.service.AccountService;
+import com.bank.service.ActivityLogService;
+import com.bank.service.AccountNoteService;
+import com.bank.dao.mongodb.*;
 import com.bank.service.CustomerService;
 import com.bank.service.EmployeeService;
 import com.bank.service.TransactionService;
@@ -15,13 +20,18 @@ public class MainMenu {
     private final AccountService accountService;
     private final TransactionService transactionService;
     private final EmployeeService employeeService;
+    private final AccountNoteService accountNoteService;
+    private final ActivityLogService activityLogService;
 
-    public MainMenu(Scanner scanner, CustomerService customerService, AccountService accountService, TransactionService transactionService, EmployeeService employeeService) {
+
+    public MainMenu(Scanner scanner, CustomerService customerService, AccountService accountService, TransactionService transactionService, EmployeeService employeeService, AccountNoteService accountNoteService, ActivityLogService activityLogService) {
         this.scanner = scanner;
         this.customerService = customerService;
         this.accountService = accountService;
         this.transactionService = transactionService;
         this.employeeService = employeeService;
+        this.accountNoteService = accountNoteService;
+        this.activityLogService = activityLogService;
     }
 
     public void display() {
@@ -128,8 +138,7 @@ public class MainMenu {
         }
 
         System.out.println("Welcome, " + employee.getFirstName() + ".");
-        EmployeeMenu employeeMenu = new EmployeeMenu(scanner, employee, customerService, accountService, transactionService);
+        EmployeeMenu employeeMenu = new EmployeeMenu(scanner, employee, customerService, accountService, transactionService, accountNoteService, activityLogService);
         employeeMenu.displayMenu();
     }
-    
 }
