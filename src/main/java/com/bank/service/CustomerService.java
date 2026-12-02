@@ -19,7 +19,6 @@ public class CustomerService {
 
     //register method
     public Customer register(String username, String firstName, String lastName, String password) throws ValidationException, IsDuplicateException {
-        //1. Reject blank input
         if (username == null || username.isBlank()) {
             throw new ValidationException("Username cannot be blank");
         } else if (firstName == null || firstName.isBlank()) {

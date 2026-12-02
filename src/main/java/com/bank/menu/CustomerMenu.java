@@ -53,7 +53,7 @@ public class CustomerMenu {
     }
 
     private BigDecimal readAmount() {
-        System.out.println("Amount (or press Enter to go back): $");
+        System.out.print("Amount (or press Enter to go back): $");
         String input = scanner.nextLine().trim();
         try {
             if (input.isEmpty()) {
