@@ -14,7 +14,6 @@ import com.bank.util.ConnectionUtil;
 public class AccountDAOImpl implements AccountDAO {
     @Override 
     public Account create(Account account) {
-        Account acc = null;
         String query = "INSERT INTO accounts (customer_id, account_Type) VALUES (?, ?) RETURNING account_num";
 
         try (java.sql.Connection conn = ConnectionUtil.getConnection();

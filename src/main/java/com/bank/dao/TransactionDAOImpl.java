@@ -149,7 +149,6 @@ public class TransactionDAOImpl implements TransactionDAO {
     try (java.sql.Connection conn = ConnectionUtil.getConnection()) {
         conn.setAutoCommit(false);  
         try {
-            // Step 1: set the new balance
             try (java.sql.PreparedStatement stmt = conn.prepareStatement(updateSql)) {
                 stmt.setBigDecimal(1, transaction.getResultingBalance());
                 stmt.setInt(2, transaction.getAccountNum());

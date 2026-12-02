@@ -28,6 +28,10 @@ public class CustomerMenu {
         System.out.println();
     }
 
+    private String money(BigDecimal amount) {
+        return String.format("$%,.2f", amount);
+    }
+
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("MMM d, yyyy, h:mm a");
 
     public CustomerMenu(Scanner scanner, Customer customer, AccountService accountService, TransactionService transactionService, CustomerService customerService) {
@@ -61,7 +65,7 @@ public class CustomerMenu {
             }
             return new BigDecimal(input);
         } catch (NumberFormatException e) {
-            System.out.println("please enter a valid amount, like 50 or 25.50");
+            System.out.println("Please enter a valid amount, like $50 or $25.50");
         }
         return null;
     }
@@ -70,6 +74,7 @@ public class CustomerMenu {
         boolean loggedIn = true;
 
         while (loggedIn) {
+            System.out.println();
             System.out.println("===== Customer Menu =====");
             System.out.println("1. Open an account");
             System.out.println("2. View my accounts");
@@ -158,8 +163,14 @@ public class CustomerMenu {
             return;
         }
         System.out.println("Your accounts:");
+        System.out.printf("%-10s %-10s %15s   %s%n", "Account #", "Type", "Balance", "Status");
+        System.out.printf("%-10s %-10s %15s   %s%n", "---------", "----", "-------", "------");
         for (Account account : accounts) {
-            System.out.println("# " + account.getAccountNum() + " - " + account.getAccountType() + " $" + account.getBalance() + " - " + account.getStatus());
+            System.out.printf("%-10s %-10s %15s   %s%n",
+                    account.getAccountNum(),
+                    account.getAccountType(),
+                    money(account.getBalance()),
+                    account.getStatus());
         }
 
     }
@@ -178,7 +189,7 @@ public class CustomerMenu {
 
         try {
             Account account = transactionService.deposit(customer.getCustomerId(), accountNum, amount);
-            System.out.println("Deposited $" + amount + " into account # " + account.getAccountNum());
+            System.out.println("Deposited " + money(amount) + " into account # " + account.getAccountNum());
         } catch (InvalidTransactionException e) {
             System.out.println("Failed to deposit: " + e.getMessage());
         }
@@ -198,7 +209,7 @@ public class CustomerMenu {
 
         try {
             Account account = transactionService.withdraw(customer.getCustomerId(), accountNum, amount);
-            System.out.println("Withdrew $" + amount + " from account #" + account.getAccountNum());
+            System.out.println("Withdrew " + money(amount) + " from account #" + account.getAccountNum());
         } catch (InvalidTransactionException e) {
             System.out.println("Failed to withdraw: " + e.getMessage());
         }
@@ -211,7 +222,7 @@ public class CustomerMenu {
             return;
         }
 
-        System.out.println("Are you sure you want to close account #" + accountNum + "? (y/n)");
+        System.out.print("Are you sure you want to close account #" + accountNum + "? (y/n): ");
         String confirmation = scanner.nextLine();
         if (!confirmation.equalsIgnoreCase("y") && !confirmation.equalsIgnoreCase("yes")) {
             System.out.println("Account closure cancelled."); return;
@@ -244,7 +255,7 @@ public class CustomerMenu {
 
         try {
             transactionService.transfer(customer.getCustomerId(), fromAccountNum, toAccountNum, amount);
-            System.out.println("Transferred $" + amount + " from account #" + fromAccountNum + " to account #" + toAccountNum);
+            System.out.println("Transferred " + money(amount) + " from account #" + fromAccountNum + " to account #" + toAccountNum);
         } catch (InvalidTransactionException e) {
             System.out.println("Failed to transfer funds: " + e.getMessage());
         }
@@ -285,13 +296,13 @@ public class CustomerMenu {
             } else {
                 transactions = transactionService.getHistoryByType(customer.getCustomerId(), accountNum, types[filterChoice - 1]);
             }
-            System.out.printf("%-22s %14s %12s %14s%n", "Date", "Type", "Amount", "Balance");
+            System.out.printf("%-22s %14s %12s %14s%n", "Date", "Type", "Amount", "    Resulting Balance");
             for (Transaction t : transactions) {
                 System.out.printf("%-22s %14s %12s %14s%n",
                     t.getCreatedAt().withNano(0).format(DATE_FORMAT),
                     t.getTransactionType(),
-                    "$" + t.getAmount(),
-                    "$" +t.getResultingBalance());
+                    money(t.getAmount()),
+                    money(t.getResultingBalance()));
             }
         } catch (InvalidTransactionException e) {
             System.out.println("Failed to retrieve transaction history for account #" + accountNum + ": " + e.getMessage());

@@ -47,6 +47,10 @@ public class EmployeeMenu {
         System.out.println();
     }
 
+    private String money(BigDecimal amount) {
+    return String.format("$%,.2f", amount);
+}
+
     private Integer readAccountNum(String prompt) {
         System.out.print(prompt + " (or press Enter to go back): ");
         String input = scanner.nextLine().trim();
@@ -79,6 +83,7 @@ public class EmployeeMenu {
         boolean loggedIn = true;
 
     while (loggedIn) {
+        System.out.println();
         System.out.println();
         System.out.println("====== Employee Menu ======");
         System.out.println("1. Look up a customer");
@@ -314,7 +319,7 @@ public class EmployeeMenu {
 
         try {
             transactionService.wireTransfer(employee.getEmployeeId(), fromAccountNum, toAccountNum, amount);
-            System.out.println("Wired $" + amount + " from account #" + fromAccountNum
+            System.out.println("Wired " + money(amount) + " from account #" + fromAccountNum
                     + " to account #" + toAccountNum + ".");
             activityLogService.recordActivity(fromAccountNum, 0, employee.getEmployeeId(), "WIRE_TRANSFER", "Wire transfer", note, List.of("wire-transfer", "employee-action"));
         } catch (InvalidTransactionException e) {

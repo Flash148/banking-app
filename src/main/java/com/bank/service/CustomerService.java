@@ -30,7 +30,7 @@ public class CustomerService {
         }
 
         if (customerDAO.findByUsername(username) != null) {
-            throw new IsDuplicateException("Username already exists");
+            throw new IsDuplicateException("Username already exists. Please choose a different username.");
         }
 
         String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
