@@ -135,7 +135,7 @@ public class EmployeeMenu {
 
     private void lookUpCustomer()  {
         header("Look Up Customer");
-        System.out.print("Search by a customer's name (or press Enter to cancel): ");
+        System.out.print("Search by a customer's name or username (or press Enter to cancel): ");
         String name = scanner.nextLine().trim();
         if (name.isEmpty()) {
             return;
@@ -154,10 +154,17 @@ public class EmployeeMenu {
             return;
         }
 
+        System.out.println();
         System.out.println("Matching customers:");
+        System.out.printf("%-6s %-15s %-15s %-15s%n", "ID", "Username", "First Name", "Last Name");
+        System.out.printf("%-6s %-15s %-15s %-15s%n", "--", "--------", "----------", "---------");
         for (Customer customer : results) {
-            System.out.println(" ID " + customer.getCustomerId() + " - " + customer.getUsername() + " - " + customer.getFirstName() + " - " + customer.getLastName());
-        }
+        System.out.printf("%-6d %-15s %-15s %-15s%n",
+            customer.getCustomerId(),
+            customer.getUsername(),
+            customer.getFirstName(),
+            customer.getLastName());
+}
     }
 
     private void viewCustomerAccounts()  {
