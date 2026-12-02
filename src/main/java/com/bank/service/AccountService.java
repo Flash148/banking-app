@@ -37,6 +37,8 @@ public class AccountService {
         accountDAO.changeStatus(accountNum, AccountStatus.CLOSED);
     }
 
+
+
     public void freezeAccount(int employeeId, int accountNum) throws InvalidTransactionException {
         Account account = accountDAO.findById(accountNum);
 
@@ -50,6 +52,8 @@ public class AccountService {
 
         accountDAO.changeStatus(accountNum, AccountStatus.FROZEN);
     }
+
+    
 
     public void unfreezeAccount(int employeeId, int accountNum) throws InvalidTransactionException {
         Account account = accountDAO.findById(accountNum);
