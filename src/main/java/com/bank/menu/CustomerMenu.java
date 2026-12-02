@@ -63,7 +63,12 @@ public class CustomerMenu {
             if (input.isEmpty()) {
                 return null;
             }
-            return new BigDecimal(input);
+            BigDecimal amount = new BigDecimal(input);  
+            if (amount.scale() > 2) {        
+                System.out.println("Amounts can have at most 2 decimal places, like $25.50");
+                return null;
+            }
+            return amount;                              
         } catch (NumberFormatException e) {
             System.out.println("Please enter a valid amount, like $50 or $25.50");
         }
@@ -85,6 +90,7 @@ public class CustomerMenu {
             System.out.println("7. View transaction history");
             System.out.println("8. Update profile");
             System.out.println("0. Logout");
+            System.out.println();
             System.out.print("Select an option: ");
 
             String choice = scanner.nextLine().trim();
@@ -189,7 +195,7 @@ public class CustomerMenu {
 
         try {
             Account account = transactionService.deposit(customer.getCustomerId(), accountNum, amount);
-            System.out.println("Deposited " + money(amount) + " into account # " + account.getAccountNum());
+            System.out.println("Deposited " + money(amount) + " into account #" + account.getAccountNum());
         } catch (InvalidTransactionException e) {
             System.out.println("Failed to deposit: " + e.getMessage());
         }
@@ -297,6 +303,7 @@ public class CustomerMenu {
                 transactions = transactionService.getHistoryByType(customer.getCustomerId(), accountNum, types[filterChoice - 1]);
             }
             System.out.printf("%-22s %14s %12s %14s%n", "Date", "Type", "Amount", "    Resulting Balance");
+            System.out.println("-".repeat(22) + " " + "-".repeat(14) + " " + "-".repeat(12) + " " + "-".repeat(14));
             for (Transaction t : transactions) {
                 System.out.printf("%-22s %14s %12s %14s%n",
                     t.getCreatedAt().withNano(0).format(DATE_FORMAT),

@@ -95,6 +95,8 @@ public class EmployeeMenu {
         System.out.println("7. Account notes");
         System.out.println("8. Activity log");
         System.out.println("0. Logout");
+        System.out.println();
+        System.out.print("Select an option: ");
         
         String choice = scanner.nextLine().trim();
 
@@ -202,8 +204,14 @@ public class EmployeeMenu {
         }
 
         System.out.println("Accounts for customer \"" + name + "\":");
+        System.out.printf("%-10s %-10s %15s   %s%n", "Account #", "Type", "Balance", "Status");
+        System.out.printf("%-10s %-10s %15s   %s%n", "---------", "----", "-------", "------");
         for (Account account : accounts) {
-            System.out.println(" ID " + account.getAccountNum() + " - " + account.getAccountType() + " - $" + account.getBalance() + " - " + account.getStatus());
+            System.out.printf("%-10s %-10s %15s   %s%n",
+            account.getAccountNum(),
+            account.getAccountType(),
+            money(account.getBalance()),
+            account.getStatus());
         }
     }
 
@@ -229,15 +237,16 @@ public class EmployeeMenu {
         }
         System.out.println();
         System.out.println("Transaction history for account #" + accountNum + ":");
+        System.out.printf("%-22s %-14s %12s %14s  %s%n", "Date", "Type", "Amount", "Balance", "Initiated By");
+        System.out.println("-".repeat(22) + " " + "-".repeat(14) + " " + "-".repeat(12) + " " + "-".repeat(14) + " " + "-".repeat(12));
         for (Transaction transaction : history) {
             String by = (transaction.getInitiatedByEmployeeId() != null)
-            ? "Employee #" + transaction.getInitiatedByEmployeeId()
-            : "Customer";
-    System.out.printf("%-22s %-14s %12s %14s  %s%n",
+            ? "Employee #" + transaction.getInitiatedByEmployeeId() : "Customer";
+            System.out.printf("%-22s %-14s %12s %14s  %s%n",
             transaction.getCreatedAt().format(DATE_FORMATTER),
             transaction.getTransactionType(),
-            "$" + transaction.getAmount(),
-            "$" + transaction.getResultingBalance(),
+            money(transaction.getAmount()),
+            money(transaction.getResultingBalance()),
             by);
         }
     }
