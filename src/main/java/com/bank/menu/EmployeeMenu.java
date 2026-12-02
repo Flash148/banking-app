@@ -178,6 +178,7 @@ public class EmployeeMenu {
         header("View Customer Accounts");
         System.out.print("Enter the customer's username to view their accounts (or press Enter to cancel): ");
         String name = scanner.nextLine().trim();
+        System.out.println();
 
         if (name.isEmpty()) {
             return;
@@ -266,6 +267,7 @@ public class EmployeeMenu {
             System.out.println("Freeze operation cancelled.");
             return;
         }
+        System.out.println();
 
         try {
             accountService.freezeAccount(employee.getEmployeeId(), accountNum);
@@ -289,7 +291,7 @@ public class EmployeeMenu {
             System.out.println("Unfreeze operation cancelled.");
             return;
         }
-
+        System.out.println();
         try {
             accountService.unfreezeAccount(employee.getEmployeeId(), accountNum);
             System.out.println("Account #" + accountNum + " has been unfrozen.");
@@ -325,6 +327,7 @@ public class EmployeeMenu {
             System.out.println("Wire transfer cancelled.");
             return;
         }
+        System.out.println();
 
         try {
             transactionService.wireTransfer(employee.getEmployeeId(), fromAccountNum, toAccountNum, amount);
@@ -390,6 +393,8 @@ public class EmployeeMenu {
         System.out.println("Enter tags separated by commas:");
         List<String> tags = Arrays.stream(scanner.nextLine().split(","))
                             .map(String::trim).filter(tag -> !tag.isEmpty()).toList();
+                            
+        System.out.println();
 
         try{
             AccountNote note = new AccountNote(accountNum, transactionId, employee.getEmployeeId(), "NOTE", title, description, tags);
