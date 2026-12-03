@@ -23,7 +23,7 @@
     "description": "Employee noticed several unusual withdrawal requests and flagged the account for review.",
     "tags": [
         "suspicious-activity",
-        "account-review"
+        "account-update"
     ],
     "created_at":{
         "$date": "2026-11-27T16:00Z"

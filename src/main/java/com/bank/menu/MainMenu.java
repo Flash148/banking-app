@@ -2,14 +2,11 @@ package com.bank.menu;
 import java.util.Scanner;
 
 import com.bank.exception.ValidationException;
-import com.bank.model.Account;
-import com.bank.model.AccountNote;
 import com.bank.model.Customer;
 import com.bank.model.Employee;
 import com.bank.service.AccountService;
 import com.bank.service.ActivityLogService;
 import com.bank.service.AccountNoteService;
-import com.bank.dao.mongodb.*;
 import com.bank.service.CustomerService;
 import com.bank.service.EmployeeService;
 import com.bank.service.TransactionService;
