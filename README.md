@@ -56,7 +56,7 @@ The app uses **two databases, each for what it does best**:
 | Search customers by name or username; view their accounts and history | US-20 |
 | Wire transfer on a customer's behalf, with a required note | US-22, US-23 |
 | Freeze and unfreeze accounts | US-24, US-25 |
-| Account notes and activity logs | US-27 – US-37 *(TODO: confirm once MongoDB features are connected to the menu)* |
+| Account notes and activity logs | US-27 – US-37
 
 ---
 
@@ -351,9 +351,3 @@ JDBC practices used throughout:
 - **Seed employee passwords are stored in source code** (development only).
 
 ---
-
-## Optional Enhancements
-
-- **Back option at every prompt:** press Enter at any input prompt to return to the menu.
-- **Confirmation prompts** before closing accounts, freezing accounts, and wire transfers.
-- **Customer search by name or username** (case-insensitive, partial matches).

@@ -45,3 +45,38 @@ ORDER BY t.created_at DESC;
 -- Passwords are hashed
 SELECT username, LEFT(password_hash, 20) || '...' AS stored_password
 FROM customers;
+
+
+-- Integrity check: every balance matches its latest transaction
+SELECT a.account_num,
+       a.balance                AS current_balance,
+       latest.resulting_balance AS last_recorded_balance,
+       (a.balance = latest.resulting_balance) AS matches
+FROM accounts a
+JOIN (SELECT DISTINCT ON (account_num) account_num, resulting_balance
+      FROM transactions
+      ORDER BY account_num, created_at DESC, transaction_id DESC) latest
+  ON latest.account_num = a.account_num
+ORDER BY a.account_num;
+
+
+-- Bad data examples: each of these should fail
+
+-- Negative balance CHECK (balance >= 0)
+UPDATE accounts SET balance = -50
+WHERE account_num = (SELECT MIN(account_num) FROM accounts);
+
+-- Customer that doesn't exist fk_accounts_customer
+INSERT INTO accounts (customer_id, account_type) VALUES (9999, 'CHECKING');
+
+-- Account type we don't offer CHECK (account_type IN ...)
+INSERT INTO accounts (customer_id, account_type)
+VALUES ((SELECT MIN(customer_id) FROM customers), 'CRYPTO');
+
+-- $0 deposit CHECK (amount > 0)
+INSERT INTO transactions (account_num, transaction_type, amount, resulting_balance)
+VALUES ((SELECT MIN(account_num) FROM accounts), 'DEPOSIT', 0, 100);
+
+-- Duplicate username UNIQUE
+INSERT INTO customers (username, first_name, last_name, password_hash)
+SELECT username, 'Dup', 'User', 'x' FROM customers LIMIT 1;

@@ -86,6 +86,7 @@ public class MainMenu {
         String lastName = scanner.nextLine();
         System.out.print("Password: ");
         String password = scanner.nextLine();
+        System.out.println();
 
         try {
             Customer customer = customerService.register(username, firstName, lastName, password);
@@ -103,6 +104,7 @@ public class MainMenu {
         String username = scanner.nextLine();
         System.out.print("Enter password: ");
         String password = scanner.nextLine();
+        System.out.println();
 
         Customer customer;
         try {
@@ -125,6 +127,7 @@ public class MainMenu {
         String username = scanner.nextLine().trim();
         System.out.print("Enter password: ");
         String password = scanner.nextLine().trim();
+        System.out.println();
 
         Employee employee;
         try {

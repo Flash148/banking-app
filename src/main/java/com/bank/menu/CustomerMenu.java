@@ -63,7 +63,12 @@ public class CustomerMenu {
             if (input.isEmpty()) {
                 return null;
             }
-            return new BigDecimal(input);
+            BigDecimal amount = new BigDecimal(input);  
+            if (amount.scale() > 2) {        
+                System.out.println("Amounts can have at most 2 decimal places, like $25.50");
+                return null;
+            }
+            return amount;                              
         } catch (NumberFormatException e) {
             System.out.println("Please enter a valid amount, like $50 or $25.50");
         }
@@ -85,6 +90,7 @@ public class CustomerMenu {
             System.out.println("7. View transaction history");
             System.out.println("8. Update profile");
             System.out.println("0. Logout");
+            System.out.println();
             System.out.print("Select an option: ");
 
             String choice = scanner.nextLine().trim();
@@ -128,10 +134,13 @@ public class CustomerMenu {
         System.out.println("1. Checking Account");
         System.out.println("2. Savings Account");
         System.out.println("0. Cancel and return");
+        System.out.println();
         System.out.print("Select an account type: ");
         
         String choice = scanner.nextLine().trim();
-        
+        System.out.println();
+
+
         AccountType type;
         switch (choice) {
             case "1":
@@ -149,7 +158,7 @@ public class CustomerMenu {
 
         Account account = accountService.openAccount(customer.getCustomerId(), type);
         if (account != null) {
-            System.out.println("Opened " + account.getAccountType() + " account #" + account.getAccountNum());
+            System.out.println("Opened " + account.getAccountType() + ". Your new account #" + account.getAccountNum());
         } else {
             System.out.println("Failed to open an account. Please try again.");
         }
@@ -189,7 +198,8 @@ public class CustomerMenu {
 
         try {
             Account account = transactionService.deposit(customer.getCustomerId(), accountNum, amount);
-            System.out.println("Deposited " + money(amount) + " into account # " + account.getAccountNum());
+            System.out.println();
+            System.out.println("Deposited " + money(amount) + " into account #" + account.getAccountNum());
         } catch (InvalidTransactionException e) {
             System.out.println("Failed to deposit: " + e.getMessage());
         }
@@ -206,6 +216,8 @@ public class CustomerMenu {
         if (amount == null) {
             return;
         }
+
+        System.out.println();
 
         try {
             Account account = transactionService.withdraw(customer.getCustomerId(), accountNum, amount);
@@ -253,6 +265,8 @@ public class CustomerMenu {
             return;
         }
 
+        System.out.println();
+
         try {
             transactionService.transfer(customer.getCustomerId(), fromAccountNum, toAccountNum, amount);
             System.out.println("Transferred " + money(amount) + " from account #" + fromAccountNum + " to account #" + toAccountNum);
@@ -267,6 +281,7 @@ public class CustomerMenu {
         if (accountNum == null) {
             return;
         }
+        System.out.println();
 
         TransactionType[] types = TransactionType.values();
         System.out.println("0. All Transactions");
@@ -289,6 +304,7 @@ public class CustomerMenu {
             return;
         }
 
+        System.out.println();
         try {
             List<Transaction> transactions;
             if (filterChoice == 0) {
@@ -296,7 +312,8 @@ public class CustomerMenu {
             } else {
                 transactions = transactionService.getHistoryByType(customer.getCustomerId(), accountNum, types[filterChoice - 1]);
             }
-            System.out.printf("%-22s %14s %12s %14s%n", "Date", "Type", "Amount", "    Resulting Balance");
+            System.out.printf("%-22s %-14s %12s %14s%n", "Date", "Type", "Amount", "Balance");
+            System.out.printf("%-22s %-14s %12s %14s%n", "-".repeat(22), "-".repeat(14), "-".repeat(12), "-".repeat(14));
             for (Transaction t : transactions) {
                 System.out.printf("%-22s %14s %12s %14s%n",
                     t.getCreatedAt().withNano(0).format(DATE_FORMAT),
