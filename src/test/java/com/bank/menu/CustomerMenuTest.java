@@ -119,7 +119,7 @@ class CustomerMenuTest {
 
         verify(accountService).openAccount(42, AccountType.CHECKING);
 
-        assertTrue(result.contains("Opened CHECKING account #12345"));
+        assertTrue(result.contains("Opened CHECKING. Your new account #12345"));
     }
 
     @Test
@@ -136,7 +136,7 @@ class CustomerMenuTest {
 
         verify(accountService).openAccount(42, AccountType.SAVINGS);
 
-        assertTrue(result.contains("Opened SAVINGS account #12346"));
+        assertTrue(result.contains("Opened SAVINGS. Your new account #12346"));
     }
 
     @Test
