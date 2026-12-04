@@ -188,13 +188,59 @@ Sample queries for exploring the data are in [`sql/demo-queries.sql`](sql/demo-q
 
 ## MongoDB Design
 
-> **TODO (partner):** fill in this section.
->
-> - Collections: `account_notes`, `activity_log` (field list for each)
-> - A sample document from each collection
-> - Validation rules (allowed tags)
-> - Indexes, and which queries they support
-> - How cross-database references are stored (the PostgreSQL `account_num` and `employee_id` are saved in each document)
+- Utilizes MongoDB database containing the collections of `account_notes`, and `activity_logs`. Account Notes stores the employee-created notes, and Activity Log automatically records events that happen throughout the app, such as an employee freezing or unfreezing an account. These documents contain the fields `account_num`, `transaction_id`, `employee_id`, `type`, `title`, `description`, and `tags`. Automatic fields include `_id`, which is created with every document insertion, and `created_at`, which records the date of the note or log creation.
+
+- Types of tags that can be used is restricted to certain kinds for the case of searching purposes. Any number of tags can be used, and duplicate tags for the same document are removed. Multiple unique tags would make it harder to find notes and logs. The specified list of tags include:
+
+```bash
+        general
+        customer-request
+        wire-transfer
+        suspicious-activity
+        resolved
+        complaint
+        fraud-concern
+        employee-action
+        account-update
+```
+
+### Account Note Example
+
+```mermaid
+{
+  _id: ObjectId('6b11f6eb274b3c6482e14244'),
+  account_num: NumberInt('1001'),
+  transaction_id: NumberInt('400'),
+  employee_id: NumberInt('501'),
+  type: 'NOTE',
+  title: 'Customer Wire Transfer Request',
+  description: 'Customer requested an employee complete a $3,000 wire transfer to an external bank account.',
+  tags: [
+    'wire-transfer',
+    'customer-request'
+  ],
+  created_at: ISODate('2026-11-27T14:30:00.000Z')
+}
+```
+
+### Activity Log Example
+```mermaid
+{
+  _id: ObjectId('6b11f626274b3c6482e14235'),
+  account_num: NumberInt('1001'),
+  transaction_id: NumberInt('400'),
+  employee_id: NumberInt('501'),
+  type: 'ACTIVITY',
+  title: 'Wire Transfer Deposit',
+  description: 'Employee processed a $3,000 wire transfer after verifying the customer\'s account and identification.',
+  tags: [
+    'customer-request'
+  ],
+  created_at: ISODate('2026-11-29T14:35:00.000Z')
+}
+```
+
+- The collections utilize indexes for increased efficiency when searching for a note or log. Employees can search the documents by querying for `_id`, `account_num`, `employee_id`, or any of the `tags` that could be associated with a document.
 
 ---
 
@@ -219,8 +265,6 @@ For operations that touch both databases (for example, a wire transfer that requ
 4. **Only after the commit**, the note and activity log are written to MongoDB.
 5. If the MongoDB write fails, the money transfer **stays completed**. The employee sees a clear warning that the note was not saved and can re-enter it.
 
-*TODO: confirm behavior in step 5 once notes are connected to the wire transfer.*
-
 ---
 
 ## Configuration
@@ -240,8 +284,19 @@ CONNECTION_PASSWORD=your_password_here
 
 ### MongoDB
 
-> **TODO (partner):** describe `.env.local` (project root) and its keys:
-> `MONGO_USERNAME`, `MONGO_PASSWORD`, `MONGO_CLUSTER`, `MONGO_DATABASE`, plus Atlas network access.
+The following credentials are for use as an employee admin and is under the assumption that MongoDB Compass is used.
+1. Copy
+```properties
+   mongodb+srv://<db_username>:<db_password>@account-notes-and-activ.4ybobfb.mongodb.net/
+```
+Into your URI
+
+2. Set the username and password to
+```properties
+MONGO_USERNAME=employee_admin
+MONGO_PASSWORD=admin_1
+```
+After which, access to the database will be granted.
 
 Both `application.properties` and `.env.local` are listed in `.gitignore`, so real credentials are never committed.
 
@@ -314,10 +369,12 @@ mvn test
 |---|---|
 | `CustomerServiceTest` | Blank input rejected, duplicate usernames rejected, passwords hashed, login failures use one generic message, successful login |
 | `TransactionServiceTest` | Overdrafts rejected, frozen accounts blocked, customers cannot use other customers' accounts, deposits update balance and record a transaction, transfers to the same account rejected, transfers and wire transfers call the all-or-nothing DAO method with the correct employee ID |
+| `AccountNoteServiceTest` | Creates notes successfully, rejects null notes, rejects invalid account numbers, rejects invalid employee ID, rejects blank titles and descriptions, normalizes tags and removes duplicates, rejects unapproved tags, and successfully finding notes based on tags, `_id`, account number, and employee number |
+| `ActivityLogServiceTest` | Successfully records activity, rejects invalid account numbers and employee IDs, rejects blank titles and descriptions, normalizes tags, rejects unapproved tags, and successfully finding logs based on `_id`, account number, and employee number |
+| `AccountServiceTest` | Successfully closes an empty account while ensuring it isn't another customers account nor has a balance, freezes an unfreezes an account while setting the status to `FROZEN` or `ACTIVE` respectively, and ensuring an account that doesn't exist isn't frozen |
+| `EmployeeServiceTest` | Tests that the employee logging in is in the SQL database by checking the username and password, checks if a new employee doesn't have an already existing username when registering, and saving the hashed password of the employee |
 
 Failed operations are verified with `verify(..., never())` to prove that **nothing was saved** when a rule was broken.
-
-> **TODO:** add `EmployeeService` / `AccountService` tests, the "MongoDB write fails after PostgreSQL succeeds" test, and the MongoDB DAO integration tests (these require MongoDB access).
 
 ---
 
@@ -331,8 +388,8 @@ Each table or collection has a DAO **interface** and an **implementation**:
 | `EmployeeDAO` | `EmployeeDAOImpl` | PostgreSQL (JDBC) |
 | `AccountDAO` | `AccountDAOImpl` | PostgreSQL (JDBC) |
 | `TransactionDAO` | `TransactionDAOImpl` | PostgreSQL (JDBC) |
-| `AccountNoteDAO` | `MongoAccountNoteDAO` | MongoDB *(TODO: confirm after merge)* |
-| `ActivityLogDAO` | `MongoActivityLogDAO` | MongoDB *(TODO: confirm after merge)* |
+| `AccountNoteDAO` | `MongoAccountNoteDAO` | MongoDB |
+| `ActivityLogDAO` | `MongoActivityLogDAO` | MongoDB |
 
 JDBC practices used throughout:
 
