@@ -206,7 +206,7 @@ Sample queries for exploring the data are in [`sql/demo-queries.sql`](sql/demo-q
 
 ### Account Note Example
 
-```mermaid
+```bash
 {
   _id: ObjectId('6b11f6eb274b3c6482e14244'),
   account_num: NumberInt('1001'),
@@ -224,7 +224,7 @@ Sample queries for exploring the data are in [`sql/demo-queries.sql`](sql/demo-q
 ```
 
 ### Activity Log Example
-```mermaid
+```bash
 {
   _id: ObjectId('6b11f626274b3c6482e14235'),
   account_num: NumberInt('1001'),
